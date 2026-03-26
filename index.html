@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Where Will You Live in Future Jamaica? — Climate Simulation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--g:#1a6b3a;--gd:#0f4423;--gold:#f5c700;--red:#e53935;--orange:#f57c00;--teal:#00897b;--bg:#f4f6f3;--card:#fff;--text:#1a1a1a}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Syne',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+header{background:var(--g);color:#fff;padding:14px 24px;display:flex;align-items:center;justify-content:space-between;border-bottom:4px solid var(--gold);position:sticky;top:0;z-index:100}
+.logo{font-size:1.3rem;font-weight:800;letter-spacing:-.5px}.logo span{color:var(--gold)}
+.dots{display:flex;gap:8px;align-items:center}
+.dot{width:12px;height:12px;border-radius:50%;border:2px solid rgba(255,255,255,.4);transition:.3s}
+.dot.done{background:var(--gold);border-color:var(--gold)}
+.dot.active{background:#fff;border-color:#fff;transform:scale(1.3)}
+.screen{display:none}
+.screen.active{display:block}
+@keyframes fi{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.screen.active{animation:fi .4s ease}
+#s0{min-height:90vh;background:var(--g);color:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px 20px;position:relative;overflow:hidden}
+#s0.active{display:flex}
+#s0::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(45deg,rgba(255,255,255,.03) 0,rgba(255,255,255,.03) 1px,transparent 1px,transparent 20px);pointer-events:none}
+.isle{font-size:4rem;margin-bottom:16px}
+#s0 h1{font-size:clamp(1.8rem,5vw,3.4rem);font-weight:800;line-height:1.1;margin-bottom:10px;position:relative;z-index:1}
+#s0 h1 span{color:var(--gold)}
+#s0 p{font-family:'Space Mono',monospace;font-size:.9rem;opacity:.85;max-width:520px;line-height:1.7;margin-bottom:28px;position:relative;z-index:1}
+.btn{background:var(--gold);color:#000;border:none;padding:14px 32px;font-family:'Syne',sans-serif;font-weight:800;font-size:1rem;border-radius:8px;cursor:pointer;transition:.2s;position:relative;z-index:1}
+.btn:hover{background:#ffd700;transform:translateY(-2px)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.btn2{background:transparent;color:var(--g);border:2px solid var(--g);padding:12px 24px;font-family:'Syne',sans-serif;font-weight:700;font-size:.9rem;border-radius:8px;cursor:pointer;transition:.2s}
+.btn2:hover{background:var(--g);color:#fff}
+.stitle{font-size:clamp(1.3rem,3vw,2rem);font-weight:800;color:var(--gd);margin-bottom:4px}
+.ssub{color:#555;font-family:'Space Mono',monospace;font-size:.82rem;margin-bottom:18px}
+section.screen:not(#s0){padding:24px clamp(16px,4vw,48px);max-width:1100px;margin:0 auto}
+/* FILTERS */
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.fb{background:#fff;border:2px solid #ddd;padding:8px 16px;border-radius:20px;font-family:'Syne',sans-serif;font-weight:700;font-size:.82rem;cursor:pointer;transition:.2s}
+.fb:hover{border-color:var(--g);color:var(--g)}
+.fb.on{background:var(--g);color:#fff;border-color:var(--g)}
+.pf{font-size:.82rem;color:#555;margin-bottom:16px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#psel{padding:6px 12px;border:2px solid #ddd;border-radius:8px;font-family:'Syne',sans-serif;font-size:.82rem}
+/* GRID */
+#locgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;margin-bottom:20px}
+.card{background:var(--card);border:2px solid #e0e0e0;border-radius:12px;padding:14px;cursor:pointer;transition:.25s;position:relative;overflow:hidden}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:5px}
+.card.coastal::before{background:linear-gradient(90deg,#0288d1,#29b6f6)}
+.card.urban::before{background:linear-gradient(90deg,#616161,#9e9e9e)}
+.card.rural::before{background:linear-gradient(90deg,#388e3c,#81c784)}
+.card.mountain::before{background:linear-gradient(90deg,#5d4037,#a1887f)}
+.card:hover{border-color:var(--g);transform:translateY(-3px);box-shadow:0 6px 20px rgba(0,0,0,.1)}
+.card.sel{border-color:var(--g);background:#f0faf3;box-shadow:0 0 0 3px rgba(26,107,58,.2)}
+.card.hide{display:none}
+.ci{font-size:1.8rem;margin-bottom:6px}
+.cn{font-weight:800;font-size:.95rem;margin-bottom:2px;color:var(--gd)}
+.ct{font-family:'Space Mono',monospace;font-size:.72rem;color:#777;margin-bottom:6px}
+.cd{font-size:.8rem;color:#555;line-height:1.4;margin-bottom:8px}
+.tags{display:flex;flex-wrap:wrap;gap:4px}
+.tag{background:#f0f0f0;color:#555;padding:2px 8px;border-radius:10px;font-size:.7rem;font-weight:700}
+/* BANNER */
+.banner{background:var(--gd);color:#fff;border-radius:12px;padding:16px 20px;display:flex;align-items:center;gap:16px;margin-bottom:20px}
+.bico{font-size:2.5rem}
+.binfo h3{font-size:1.2rem;font-weight:800}
+.binfo p{font-size:.82rem;opacity:.8;font-family:'Space Mono',monospace}
+/* CLIMATE */
+.conds{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin-bottom:24px}
+.cond{background:#fff;border-radius:12px;padding:18px;border-left:5px solid var(--gold)}
+.cico{font-size:2rem;margin-bottom:8px}
+.ctitle{font-weight:800;color:var(--gd);margin-bottom:6px}
+.cdesc{font-size:.83rem;color:#555;line-height:1.5}
+/* IMPACTS */
+.rhead{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.rbadge{padding:8px 18px;border-radius:20px;font-weight:800;font-size:.85rem;white-space:nowrap}
+.rbadge.high{background:#fde8e8;color:var(--red);border:2px solid var(--red)}
+.rbadge.moderate{background:#fff3e0;color:var(--orange);border:2px solid var(--orange)}
+.rbadge.low{background:#e8f5e9;color:#2e7d32;border:2px solid #2e7d32}
+.igrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;margin-bottom:20px}
+.ic{background:#fff;border-radius:12px;padding:16px;border-top:4px solid #ddd;animation:fi .5s ease both}
+.ic.high-risk{border-top-color:var(--red)}
+.ic.moderate-risk{border-top-color:var(--orange)}
+.ic.low-risk{border-top-color:#4caf50}
+.ih{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.ico{font-size:1.6rem}
+.itl{font-weight:800;font-size:.95rem;color:var(--gd)}
+.ib p{font-size:.83rem;color:#444;line-height:1.5;margin-bottom:8px}
+.pill{padding:3px 10px;border-radius:10px;font-size:.72rem;font-weight:800}
+.pill.high{background:#fde8e8;color:var(--red)}
+.pill.moderate{background:#fff3e0;color:var(--orange)}
+.pill.low{background:#e8f5e9;color:#2e7d32}
+/* EXAMPLES */
+.rex{background:#fff;border-radius:12px;padding:20px;margin-bottom:20px;border-left:5px solid var(--gold)}
+.rex h3{font-size:1rem;margin-bottom:10px;color:var(--gd)}
+.ri{font-size:.85rem;color:#555;margin-bottom:10px;font-style:italic}
+.rexl{list-style:none;display:grid;gap:6px}
+.rexl li{font-size:.83rem;color:#444;line-height:1.4;padding:8px 10px;background:#f9f9f0;border-radius:8px}
+/* ADAPTATIONS */
+.adsec{margin-bottom:20px}
+.adsec h3{font-size:1rem;margin-bottom:12px;color:var(--gd)}
+.adgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.adc{background:#fff;border-radius:10px;padding:14px;border-top:3px solid var(--teal)}
+.aico{font-size:1.5rem;margin-bottom:6px}
+.atl{font-weight:800;font-size:.88rem;color:var(--gd);margin-bottom:4px}
+.adsc{font-size:.8rem;color:#555;line-height:1.4}
+/* REFLECTION */
+.qc{background:#fff;border-radius:12px;padding:20px;margin-bottom:16px;border-left:5px solid var(--g)}
+.qn{font-family:'Space Mono',monospace;font-size:.75rem;color:var(--g);font-weight:700;margin-bottom:6px;text-transform:uppercase;letter-spacing:.05em}
+.qt{font-weight:800;font-size:1rem;color:var(--gd);margin-bottom:10px}
+.qc textarea{width:100%;min-height:80px;border:2px solid #e0e0e0;border-radius:8px;padding:10px;font-family:'Space Mono',monospace;font-size:.82rem;resize:vertical}
+.qc textarea:focus{outline:none;border-color:var(--g)}
+.qh{font-size:.78rem;color:#888;margin-top:6px;font-style:italic}
+/* SUMMARY */
+#s5{text-align:center}
+#s5 .sico{font-size:3.5rem;margin-bottom:10px}
+#s5 h2{font-size:clamp(1.4rem,3vw,2rem);font-weight:800;color:var(--gd);margin-bottom:8px}
+#s5 .sub{color:#666;font-family:'Space Mono',monospace;font-size:.85rem;margin-bottom:24px}
+.sfacts{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin-bottom:24px;text-align:left}
+.sfc{background:#fff;border-radius:12px;padding:18px;border-top:4px solid var(--gold)}
+.sfico{font-size:2rem;margin-bottom:6px}
+.sflb{font-family:'Space Mono',monospace;font-size:.72rem;color:#888;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
+.sfv{font-weight:700;font-size:.9rem;color:var(--gd);line-height:1.5}
+.cta{font-size:.88rem;color:#555;max-width:540px;margin:0 auto 24px;line-height:1.6}
+.brow{display:flex;gap:12px;flex-wrap:wrap;margin-top:20px;justify-content:flex-end}
+.loccount{font-family:'Space Mono',monospace;font-size:.75rem;color:#888;margin-bottom:12px}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">🌿 Climate<span>JA</span></div>
+  <div class="dots" id="dots">
+    <div class="dot active"></div><div class="dot"></div><div class="dot"></div>
+    <div class="dot"></div><div class="dot"></div>
+  </div>
+</header>
+
+<!-- SCREEN 0: INTRO -->
+<section id="s0" class="screen active">
+  <div class="isle">🏝️</div>
+  <h1>Where Will You Live in<br><span>Future Jamaica?</span></h1>
+  <p>Climate change is already affecting Jamaica. Over the next 20–30 years, some areas will face serious risks. Choose a location, discover the threats, and decide how to respond.</p>
+  <button class="btn" id="startBtn">Start the Simulation →</button>
+</section>
+
+<!-- SCREEN 1: LOCATION PICKER -->
+<section id="s1" class="screen">
+  <div class="stitle">Step 1 — Choose Your Location</div>
+  <div class="ssub">Select a location in Jamaica. Where would you like to live?</div>
+  <div class="filters" id="fbar">
+    <button class="fb on" data-type="all">All</button>
+    <button class="fb" data-type="coastal">🌊 Coastal</button>
+    <button class="fb" data-type="urban">🏙️ Urban</button>
+    <button class="fb" data-type="rural">🌾 Rural</button>
+    <button class="fb" data-type="mountain">⛰️ Mountain</button>
+  </div>
+  <div class="pf">Filter by parish: <select id="psel">
+    <option value="">All Parishes</option>
+    <option>Kingston</option><option>St. Andrew</option><option>St. Catherine</option>
+    <option>St. James</option><option>Hanover</option><option>Westmoreland</option>
+    <option>St. Elizabeth</option><option>Manchester</option><option>Clarendon</option>
+    <option>Trelawny</option><option>St. Ann</option><option>St. Mary</option>
+    <option>Portland</option><option>St. Thomas</option>
+  </select></div>
+  <div class="loccount">50 locations across all 14 parishes</div>
+  <div id="locgrid"></div>
+  <div class="brow">
+    <button class="btn" id="nxt1" disabled>Next: See Climate Conditions →</button>
+    <button class="btn2" id="back1">← Back</button>
+  </div>
+</section>
+
+<!-- SCREEN 2: CLIMATE CONDITIONS -->
+<section id="s2" class="screen">
+  <div class="stitle">Step 2 — Climate Conditions by 2050</div>
+  <div class="ssub">These changes are projected for all of Jamaica.</div>
+  <div class="banner" id="b2"><div class="bico" id="bi2">📍</div><div class="binfo"><h3 id="bn2">—</h3><p id="bt2">—</p></div></div>
+  <div class="conds">
+    <div class="cond"><div class="cico">🌡️</div><div class="ctitle">Temperature Rise</div><div class="cdesc">+1.5–2°C average warming by 2050. Heatwaves become more frequent, intense, and longer-lasting. Urban areas will feel the heat most severely.</div></div>
+    <div class="cond"><div class="cico">🌧️</div><div class="ctitle">Intense Rainfall</div><div class="cdesc">More rain falling in shorter bursts. Dry spells between rain events grow longer. Flash flooding and landslides become more common.</div></div>
+    <div class="cond"><div class="cico">☀️</div><div class="ctitle">Longer Droughts</div><div class="cdesc">Dry seasons last 2–4 weeks longer. Groundwater and reservoirs take longer to recover. Agriculture and water supply face serious stress.</div></div>
+    <div class="cond"><div class="cico">🌀</div><div class="ctitle">Stronger Hurricanes</div><div class="cdesc">Fewer hurricanes overall but more reaching Category 4–5. Rapid intensification becomes more common, leaving less time to prepare.</div></div>
+    <div class="cond"><div class="cico">🌊</div><div class="ctitle">Sea Level Rise</div><div class="cdesc">20–40 cm rise by 2050, more by 2100. Storm surges travel further inland. Coastal erosion accelerates. Low-lying areas flood more often.</div></div>
+    <div class="cond"><div class="cico">🐠</div><div class="ctitle">Ocean Warming</div><div class="cdesc">Warmer seas bleach coral reefs, reducing the natural wave barriers protecting coastal communities. Fisheries decline as species migrate.</div></div>
+  </div>
+  <div class="brow">
+    <button class="btn" id="nxt2">Next: See Impacts for My Location →</button>
+    <button class="btn2" id="back2">← Back</button>
+  </div>
+</section>
+
+<!-- SCREEN 3: IMPACTS -->
+<section id="s3" class="screen">
+  <div class="stitle">Step 3 — Climate Impacts</div>
+  <div class="ssub">What climate change means for your chosen location.</div>
+  <div class="rhead">
+    <div class="banner" id="b3" style="flex:1;margin-bottom:0"><div class="bico" id="bi3">📍</div><div class="binfo"><h3 id="bn3">—</h3><p id="bt3">—</p></div></div>
+    <div class="rbadge high" id="rbadge">Overall Risk: HIGH</div>
+  </div>
+  <div class="igrid" id="igrid"></div>
+  <div class="rex"><h3>📰 Real Jamaica Examples</h3><p class="ri" id="rexintro"></p><ul class="rexl" id="rexlist"></ul></div>
+  <div class="adsec"><h3>🛠️ How Can People Adapt?</h3><div class="adgrid" id="adgrid"></div></div>
+  <div class="brow">
+    <button class="btn" id="nxt3">Finish — See Summary →</button>
+    <button class="btn2" id="back3">← Back</button>
+  </div>
+</section>
+
+<!-- SCREEN 5: SUMMARY -->
+<section id="s4" class="screen">
+  <div class="sico">🏆</div>
+  <h2>Simulation Complete!</h2>
+  <p class="sub">Here's a summary of what you explored today.</p>
+  <div class="sfacts" id="sfacts"></div>
+  <p class="cta">Jamaica is on the front line of climate change — even though it contributes very little to global emissions. Understanding these risks is the first step to protecting our communities, our culture, and our future.</p>
+  <button class="btn" id="restartBtn">← Try Another Location</button>
+</section>
+
+<script>
+
+var L = {
+kingston:["🏙️","Kingston (Downtown)","urban","Urban Area","Kingston","Capital city. Dense concrete environment with limited green space and ageing drainage infrastructure.",["Urban Heat","Drainage Issues","Dense Population"],"moderate",
+[["🌡️","Urban Heat Island","high","Kingston's concrete and roads trap heat, making it 2–4°C hotter than nearby rural areas. By 2050, heatwaves could push temperatures to life-threatening levels for outdoor workers, the elderly, and children."],
+["🏚️","Urban Flooding","high","Intense rainfall overwhelms Kingston's ageing drains. Communities like Denham Town, Trench Town, and Arnett Gardens flood rapidly, carrying sewage and disease."],
+["🦟","Vector-Borne Disease","moderate","Warmer temperatures and stagnant floodwater breed the Aedes aegypti mosquito, carrier of dengue, Zika, and chikungunya. Outbreaks already follow every major flood event."],
+["💨","Air Quality & Dust","moderate","Longer dry seasons increase dust and particulate matter. Saharan dust episodes may worsen, harming people with asthma and respiratory illness."]],
+["Kingston already experiences serious climate problems expected to worsen.",["Heavy rainfall in October 2023 caused severe flooding across Kingston, inundating Havendale, Cassava Piece, and Maxfield Avenue.","MOHW reported record dengue cases in 2019 following an unusually warm, wet period.","NWA has flagged several Kingston drainage channels as critically undersized for future rainfall.","Studies show inner-city Kingston has far less tree canopy than wealthier uptown areas, worsening heat stress."]],
+[["🌳","Urban Greening","Plant street trees and expand parks to reduce the urban heat island."],["🏗️","Upgrade Drainage","Widen and deepen stormwater drains to handle heavier rainfall."],["🏠","Cool Roofs","White or reflective roof coatings reduce indoor temperatures without air conditioning."],["🦟","Vector Control","Regular community clean-ups to remove stagnant water and mosquito breeding sites."]]],
+
+kingston_harbour:["⚓","Kingston Harbour","coastal","Coastal Industrial Area","Kingston","One of the world's largest natural harbours. Industrial shipping, container port, and the historic Palisadoes sand spit.",["Sea Level Risk","Industrial Port","Pollution"],"high",
+[["🌊","Storm Surge & Industrial Flooding","high","Intensifying hurricanes could flood the container port and industrial waterfront. Hazardous materials stored at port facilities create serious pollution risks when inundated."],
+["🏝️","Palisadoes Erosion & Breach","high","The narrow sand spit connecting Kingston to the airport and Port Royal is eroding from both sides. A hurricane could breach it, flooding the Norman Manley International Airport."],
+["🐟","Harbour Pollution & Fisheries","high","Increased rainfall washes industrial runoff and sewage into the harbour. Warmer water accelerates algal blooms and depletes oxygen, threatening marine life and communities that fish there."],
+["🏛️","Port Royal Heritage at Risk","moderate","Port Royal sits on a low-lying sand spit barely above sea level. Regular tidal flooding and storm surges threaten the heritage structures and the fishing community."]],
+["Kingston Harbour is both an economic lifeline and one of Jamaica's most pollution-burdened water bodies.",["The Norman Manley Airport on the Palisadoes is regularly threatened by coastal flooding and erosion during storms.","NEPA has repeatedly cited Kingston Harbour as one of Jamaica's most polluted water bodies.","The Kingston Container Terminal was impacted by flooding during Hurricane Ivan (2004).","The 1692 Port Royal earthquake dropped most of the town into the sea — a historical warning about this coastline's vulnerability."]],
+[["🌊","Palisadoes Protection","Urgently reinforce the Palisadoes with rock armour and vegetation to prevent a breach."],["🏭","Industrial Pollution Controls","Require port facilities to have flood-proof containment for hazardous materials."],["🌿","Harbour Mangrove Restoration","Replant mangroves along the shoreline to absorb wave energy and filter pollutants."],["📊","Water Quality Monitoring","Install real-time sensors in the harbour to track pollution and issue health warnings."]]],
+
+trench_town:["🎵","Trench Town / West Kingston","urban","Urban Inner-City Area","Kingston","Historic inner-city community, birthplace of reggae music. Dense low-income housing with poor drainage and no green space.",["Flood Vulnerable","Urban Poverty","Heat Island"],"high",
+[["🌧️","Severe Urban Flooding","high","Low-lying streets, inadequate drains, and dense housing mean intense rain rapidly creates dangerous conditions, inundating homes with contaminated sewage water."],
+["🌡️","Extreme Heat with No Cooling","high","Dense zinc-roofed housing with no green space creates brutal urban heat. Residents without air conditioning face life-threatening heat during extended hot spells."],
+["🦟","Disease Outbreaks","high","Stagnant floodwater and inadequate sanitation create ideal conditions for dengue, chikungunya, and leptospirosis. MOHW responds to disease spikes in West Kingston after every major flood."],
+["🏚️","Housing Damage & Displacement","moderate","Many homes are informal structures with minimal flood protection. Repeated flooding damages and eventually destroys them, forcing families from their homes with few resources to rebuild."]],
+["West Kingston's communities bear a disproportionate burden from climate impacts.",["Flooding in October 2023 inundated West Kingston, with residents wading through waist-deep sewage water.","Heat index readings in inner-city Kingston regularly exceed 40°C in July–August with limited access to cooling.","Kingston has some of the lowest tree canopy coverage in the Caribbean, worsening heat stress for poor communities.","Community groups in West Kingston have repeatedly called for NWA to upgrade drainage infrastructure neglected for decades."]],
+[["🌳","Community Green Spaces","Create parks and plant street trees to cool the neighbourhood and absorb rainwater."],["🏗️","Priority Drainage Upgrade","Allocate funding to upgrade drains in the most flood-prone communities first."],["🏠","Resilient Housing","Government-supported programmes to rebuild informal housing to flood-resistant standards."],["💧","Clean Water Access","Ensure reliable piped water so residents are not forced to use contaminated floodwater."]]],
+
+new_kingston:["🏢","New Kingston, St. Andrew","urban","Urban Business District","St. Andrew","Jamaica's financial and commercial hub. High-rise offices, upscale housing, and the island's main business district.",["Business District","Urban Flooding","Heat Stress"],"moderate",
+[["🌡️","Extreme Urban Heat","high","New Kingston's glass towers, concrete plazas, and asphalt trap solar energy. By 2050, heatwaves could regularly exceed 37°C, raising energy demand and increasing health risks."],
+["🌧️","Stormwater Drainage Failure","high","Intense short-duration rainfall overwhelms drainage. Roads and underground car parks flood within minutes. Almost no rainwater soaks into the ground — it all rushes into drains at once."],
+["💼","Business & Economic Disruption","moderate","As Jamaica's commercial hub, flooding and power outages in New Kingston have ripple effects across the whole economy. Banks, insurance companies, and government offices face costly downtime."],
+["⚡","Power Grid Vulnerability","moderate","Climate-driven storms and increased cooling demand strain the power grid. Data centres, hospitals, and hotels face growing risk of costly outages during extreme weather."]],
+["New Kingston sits at the heart of Jamaica's economy, making climate resilience a national priority.",["Major flooding in October 2023 caused businesses in New Kingston to close temporarily as streets became impassable.","Jamaica's electricity demand peaks sharply on hot days, straining the JPS grid and causing brown-outs.","The Hope River, which flows near St. Andrew, has burst its banks multiple times affecting urban communities.","Studies show uptown Kingston has significantly less tree canopy than global urban averages."]],
+[["🌳","Urban Tree Programme","Mandate street trees and green roofs on all new commercial buildings."],["💧","Permeable Surfaces","Replace impermeable concrete with permeable paving to let rain soak into the ground."],["🏗️","Flood-Resilient Building Design","Require ground floors in flood-prone areas to be flood-tolerant."],["☀️","Solar & Battery Backup","Invest in rooftop solar and battery storage to reduce grid dependence during storms."]]],
+
+jack_hill:["🏡","Jack's Hill / Stony Hill, St. Andrew","mountain","Hilly Residential Area","St. Andrew","Upscale hillside communities on the foothills of the Blue Mountains, above Kingston.",["Landslide Risk","Steep Roads","Flash Floods"],"high",
+[["⚠️","Landslides on Residential Slopes","high","More intense rainfall saturates these steep slopes, triggering landslides that can destroy homes, block roads, and kill residents with little warning."],
+["🛣️","Road Blockages & Isolation","high","Narrow winding roads connecting hillside communities to Kingston are easily blocked by landslides. Emergency services cannot reach communities when roads are cut off."],
+["💧","Flash Floods Downstream","moderate","Water rushing down deforested hillsides feeds rapid flash floods in the valleys below, sending dangerous flows into lower Kingston communities."],
+["🌡️","Narrowing Temperature Advantage","low","Hillside communities currently enjoy cooler temperatures than the Kingston plain. As temperatures rise, this advantage will narrow, increasing energy demand."]],
+["Hillside communities in St. Andrew face growing climate risk as development expands onto steeper slopes.",["Landslides in 2017 blocked major hillside roads in St. Andrew, trapping residents for several days.","The NWA has identified the Gordon Town–Papine corridor as a high-risk road frequently damaged by landslides.","Rapid housing development on steep slopes above Kingston has removed tree cover that previously stabilised soils.","St. Andrew is among the parishes with the highest number of landslide incidents recorded by ODPEM."]],
+[["🌲","Slope Reforestation","Plant native trees on deforested slopes to stabilise soil and slow runoff."],["🏗️","Retaining Walls","Build engineered slope stabilisation in highest-risk residential areas."],["🚨","Community Early Warning","Install slope movement sensors and community alert systems for pre-emptive evacuation."],["📋","Development Moratorium","Stop issuing permits for slopes above a critical gradient without full engineering assessment."]]],
+
+hope_gardens:["🌿","Hope Valley / Gordon Town, St. Andrew","rural","Rural Peri-Urban Area","St. Andrew","The Hope River valley stretching inland from Kingston. Mix of farming, residential areas, and the Royal Botanic Gardens.",["River Flooding","Agricultural","Landslide Risk"],"moderate",
+[["🌊","Hope River Flash Flooding","high","The Hope River rises rapidly during intense rainfall in the Blue Mountain foothills. Gordon Town and surrounding communities are regularly flooded when the river bursts its banks."],
+["⚠️","Landslides from Upper Slopes","high","Heavy rain triggers landslides from steep, partially deforested Blue Mountain slopes above the valley, blocking the river and generating dangerous debris flows."],
+["🌿","Royal Botanic Gardens at Risk","moderate","Hope Gardens faces increased flooding, drought stress on plant collections, and new pest species favoured by warmer conditions. Loss of rare specimens would be irreversible."],
+["💧","Drinking Water Supply Risk","moderate","The Mona Reservoir, fed by the Hope River, supplies much of Kingston's water. Landslides and erosion pollute the river with sediment while longer dry spells reduce reservoir levels."]],
+["The Hope River valley connects Kingston's water supply directly to the health of the Blue Mountain slopes above.",["The Hope River flooded Gordon Town during Hurricane Ivan (2004) and again multiple times since.","The Mona Reservoir was polluted with heavy sediment following landslides triggered by storm activity in 2017.","The Royal Botanic Gardens of Hope were damaged by flooding during the October 2023 rain events.","UWI Mona campus, near the Hope River floodplain, has experienced repeated flooding of lower-lying buildings."]],
+[["🌊","River Channel Management","Dredge and restore the Hope River channel to improve flood-carrying capacity."],["🌲","Upper Watershed Reforestation","Protect and restore forest in the Blue Mountains above Gordon Town."],["💧","Reservoir Maintenance","Invest in upstream measures and reservoir upkeep to keep Mona Reservoir clean."],["🌿","Climate-Resilient Botanic Gardens","Prepare Hope Gardens by banking seeds and diversifying species collections."]]],
+
+portmore:["🌊","Portmore, St. Catherine","coastal","Coastal Urban Area","St. Catherine","Jamaica's largest dormitory city, built on a low-lying peninsula surrounded by Kingston Harbour.",["Very Low Elevation","Peninsula","Dense Housing"],"high",
+[["🌊","Coastal Flooding","high","Portmore is barely above sea level and surrounded by water on three sides. Much of the city could experience regular tidal flooding by 2050. Hurricane storm surges could submerge entire neighbourhoods."],
+["🚰","Saltwater Intrusion","high","Rising seas push saltwater into underground freshwater aquifers, contaminating wells and reducing drinking water supply for Portmore's over 180,000 residents."],
+["☀️","Urban Heat Stress","moderate","Dense housing, concrete surfaces, and limited green space trap heat. Summer temperatures could regularly exceed 35°C, creating dangerous conditions especially for the elderly and children."],
+["🛣️","Infrastructure Damage","high","The Portmore Causeway — the main road connecting Portmore to Kingston — is vulnerable to flooding and storm damage, cutting off thousands of commuters and emergency services."]],
+["Portmore's low-lying geography makes it one of the most vulnerable urban areas in the Caribbean.",["After heavy rains in 2017, large parts of Portmore were submerged, with residents stranded in their homes.","Scientists from UWI have warned that Portmore faces an existential threat from sea-level rise.","The Palisadoes strip — connecting Kingston to the airport — is eroding rapidly, threatening Norman Manley Airport.","NEPA has classified Portmore as a flood-prone zone requiring special planning controls."]],
+[["🌊","Coastal Flood Defences","Sea walls and elevated infrastructure to protect the most vulnerable areas."],["🏘️","Strategic Relocation Planning","Long-term plans to gradually relocate residents to higher ground inland."],["🌿","Restore Harbour Mangroves","Mangroves in the harbour reduce storm surge impact and improve water quality."],["💧","Freshwater Security","Invest in water treatment to combat saltwater intrusion into aquifers."]]],
+
+spanish_town:["🏛️","Spanish Town, St. Catherine","urban","Urban Area","St. Catherine","Former colonial capital on the Rio Cobre floodplain. Major industrial and residential centre.",["Flood Plain","River Risk","Industrial"],"high",
+[["🌊","Rio Cobre River Flooding","high","Spanish Town is built on the Rio Cobre floodplain. More intense rainfall will cause the river to overflow more frequently, inundating homes, schools, and the historic town square."],
+["🏭","Industrial Pollution in Floods","high","When floods hit, chemicals and waste from industrial facilities wash into residential areas and the Rio Cobre, creating serious public health hazards that hit poorer communities hardest."],
+["🏛️","Heritage Site Damage","moderate","Spanish Town's Georgian square — including the oldest Anglican cathedral in the Western Hemisphere — is at risk from flood damage and accelerated decay from higher humidity."],
+["☀️","Heat Stress","moderate","Spanish Town regularly records some of Jamaica's highest temperatures due to its inland location. Rising temperatures will increase heat-related illness in schools and poorly-ventilated homes."]],
+["Spanish Town has a long history of flood vulnerability tied to its location on the Rio Cobre.",["Hurricane Ivan (2004) caused severe flooding in Spanish Town, with many communities submerged for days.","The Rio Cobre burst its banks during heavy rains in 2017, flooding hundreds of homes.","NEPA has flagged the Rio Cobre as one of Jamaica's most polluted rivers, partly due to industrial runoff.","The Spanish Town Cathedral and historic square have required repeated restoration due to moisture damage."]],
+[["🌊","Rio Cobre Flood Management","Dredge and restore the river channel; create flood retention areas upstream."],["🏭","Industrial Pollution Controls","Enforce regulations requiring industrial facilities to have flood-proof chemical storage."],["🏛️","Heritage Building Resilience","Invest in waterproofing and drainage systems around historic structures."],["🌿","Riverbank Vegetation","Plant native trees along the Rio Cobre to slow runoff and stabilise banks."]]],
+
+port_royal:["💀","Port Royal, St. Catherine","coastal","Coastal Heritage Settlement","St. Catherine","Historic town on the Palisadoes sand spit. Once the richest city in the Americas. Now a small fishing village barely above sea level.",["Extreme Sea Level Risk","Heritage Site","Sand Spit"],"high",
+[["🌊","Existential Sea-Level Rise Threat","high","Port Royal sits on a narrow sand spit barely above sea level. A 30–40cm sea-level rise will cause regular tidal flooding of the entire settlement. A hurricane storm surge could completely inundate it."],
+["🏛️","Irreplaceable Heritage at Risk","high","Underwater Port Royal — submerged in the 1692 earthquake — is one of the Caribbean's most important archaeological sites. Rising seas and storm disturbance are degrading this heritage that cannot be moved."],
+["🐟","Fishing Community Displacement","high","Port Royal's fishing community has lived on this spit for centuries. As flooding worsens, the community faces permanent displacement from their ancestral home and livelihood."],
+["🛣️","Palisadoes Road Breach","high","The only road connecting Port Royal to Kingston runs along the eroding Palisadoes spit. A hurricane could breach it permanently, cutting off the community and the airport."]],
+["Port Royal is arguably the most at-risk settlement in all of Jamaica from sea-level rise.",["The 1692 earthquake caused two-thirds of Port Royal to slide into the sea, killing thousands — a preview of what sea-level rise threatens.","Ongoing underwater excavations by the Institute of Jamaica are recovering artefacts at risk from further disturbance.","The Palisadoes shoreline has retreated significantly, with large sections of the coastal road regularly overwashed.","A Caribbean Community Climate Change Centre study identified Port Royal among the highest-priority coastal protection sites."]],
+[["🪨","Emergency Palisadoes Armoring","Reinforce the most vulnerable Palisadoes sections with rock armour to prevent breaching."],["🌴","Coastal Vegetation Restoration","Restore sea-grass and mangroves along the Palisadoes to slow erosion."],["🏛️","Underwater Heritage Documentation","Urgently complete archaeological documentation of underwater Port Royal before further damage."],["🏘️","Community Relocation Dialogue","Begin honest community conversations about long-term relocation options for Port Royal residents."]]],
+
+bog_walk:["🌾","Bog Walk Gorge, St. Catherine","rural","Riverine Rural Area","St. Catherine","A dramatic gorge carved by the Rio Cobre. The main A1 highway to Jamaica's north coast passes through here.",["Flash Flood Risk","Key Road Corridor","Gorge Terrain"],"high",
+[["🌊","Flash Flood Road Closure","high","During intense rainfall the river rises rapidly, regularly flooding the road and blocking the main north–south transport corridor for hours or days."],
+["⚠️","Gorge Wall Rockfalls","high","The steep limestone walls are prone to rockfalls during heavy rain. Climate change increases rainfall intensity, making rockfalls more frequent and dangerous for motorists."],
+["🚛","Economic Supply Chain Disruption","high","Thousands of vehicles cross Bog Walk daily carrying produce, goods, and commuters. Every closure disrupts supply chains and cuts off farmers from their markets."],
+["🌿","River Ecosystem Degradation","moderate","Flash flooding carries increased sediment and pollution through the gorge, degrading water quality for communities downstream."]],
+["Bog Walk Gorge is one of Jamaica's most critical and most climate-exposed infrastructure bottlenecks.",["The Bog Walk Gorge road floods multiple times per year, with major closures during every significant rain event.","In 2017, flooding in the gorge cut off the north coast for over 24 hours, causing major economic losses.","The NWA has spent hundreds of millions on repeated repairs to the Bog Walk corridor without permanently solving flooding.","A Bog Walk bypass tunnel has been discussed for decades, with climate change making the case more urgent."]],
+[["🛣️","Bog Walk Bypass/Tunnel","Build an alternative route or tunnel that bypasses the flood-prone gorge entirely."],["🌊","River Channel Engineering","Widen and deepen the Rio Cobre channel through the gorge to increase flood capacity."],["🚨","Real-Time Flood Alerts","Install automated flood detection systems that warn motorists before they enter the gorge."],["🪨","Gorge Wall Stabilisation","Engineer the most unstable gorge walls to prevent rockfalls onto the road."]]],
+
+montego:["✈️","Montego Bay, St. James","urban","Coastal Urban Area","St. James","Jamaica's second city and main tourism gateway on the northwest coast. Major cruise port and resort hub.",["Coastal","Hilly Hinterland","Tourism"],"high",
+[["🌀","Hurricane Storm Surge","high","Montego Bay's waterfront and airport sit at very low elevation. A direct Cat 4–5 hurricane could produce a 3–5 metre storm surge, causing catastrophic damage to Jamaica's main tourism gateway."],
+["🌧️","Flash Flooding","high","The hilly terrain around Montego Bay channels rainwater rapidly into the city. The Great River and other waterways regularly burst their banks during heavy rain."],
+["🏨","Tourism Sector Losses","moderate","Coral bleaching, beach erosion, and extreme weather threaten the tourism product. Damaged reefs reduce dive tourism. Eroding beaches reduce resort appeal."],
+["⛰️","Hillside Landslides","moderate","Communities built on steep hillsides above Montego Bay (Norwood, Mount Salem) face increasing landslide risk during intense rainfall."]],
+["Montego Bay is both economically vital and highly vulnerable to climate impacts.",["Hurricane Gilbert (1988) caused enormous damage to Montego Bay, flattening buildings and causing widespread flooding.","Montego Bay Marine Park documented severe coral bleaching in 2005 and 2016 during warm sea surface temperatures.","The Montego Bay Freeport area has experienced increased flooding due to poor drainage and low-lying terrain.","ODPEM has identified St. James as one of Jamaica's parishes most at risk from hurricane impacts."]],
+[["🪸","Marine Park Protection","Strictly enforce Montego Bay Marine Park regulations to protect coral reefs."],["🌊","Waterfront Flood Barriers","Design floodable public spaces along the waterfront to absorb storm surges."],["🏘️","Hillside Development Controls","Ban new housing on steep, unstable slopes above the city."],["💼","Diversify Tourism","Invest in inland eco-tourism and cultural tourism to reduce coastal dependence."]]],
+
+st_james_hills:["⛏️","Cambridge / St. James Interior","rural","Rural Interior Area","St. James","Hilly farming communities in the interior of St. James. Mixed agriculture including yams, provisions, and cattle.",["Farming Communities","Rainfall Dependent","Road Isolation Risk"],"moderate",
+[["🌧️","Unpredictable Rainfall Patterns","moderate","Farming communities depend on seasonal rainfall. Climate change is making rainfall erratic — intense bursts followed by long dry spells — making planting and harvesting planning very difficult."],
+["⚠️","Landslides on Hillside Farms","moderate","Many farms are on steep slopes that become unstable during intense rainfall. Landslides destroy crops, damage farm infrastructure, and sometimes threaten farmhouses and workers."],
+["💧","Livestock Water Supply","moderate","Cattle farmers depend on rivers and streams for livestock water. Longer dry seasons mean sources dry up, forcing farmers to purchase expensive water trucking."],
+["🌡️","Livestock Heat Stress","low","Rising temperatures cause heat stress in cattle, reducing milk and meat production and increasing tick-borne diseases."]],
+["The farming communities of St. James's interior quietly face shifting climate patterns.",["St. James farmers experienced severe losses during the 2014–2016 El Niño drought, with significant crop and livestock damage.","Landslides in the hills above Montego Bay regularly affect farming communities, blocking access roads.","RADA has supported St. James farmers in adopting rainwater harvesting in response to water insecurity.","Tick-borne livestock diseases have expanded their range in Jamaica as temperatures have risen."]],
+[["💧","Farm Pond Construction","Support farmers to build small ponds to store rainwater for livestock and irrigation."],["🌱","Soil Conservation","Train farmers in contour planting and cover cropping to prevent soil erosion."],["🐄","Shade Structures for Livestock","Provide shade shelters for cattle during hot periods."],["📅","Climate Planting Calendars","Distribute Met Service seasonal forecasts to farmers to improve planting decisions."]]],
+
+ironshore:["🏘️","Ironshore / Rose Hall, St. James","coastal","Coastal Residential Area","St. James","Upscale coastal residential and resort development east of Montego Bay, directly on the low-lying north coast.",["Coastal Development","Storm Surge","Beach Erosion"],"high",
+[["🌊","Storm Surge Flooding","high","Ironshore and Rose Hall are built on the low-lying north coast. A major hurricane storm surge could push 3–5 metres of water inland, flooding villa estates, hotels, and homes with no elevation protection."],
+["🏖️","Beach & Coastline Erosion","high","Beaches fronting Ironshore and Rose Hall have been significantly eroded in recent decades by sea-level rise, removal of sea-grass beds, and increased storm wave energy."],
+["🏗️","Property Value Collapse Risk","moderate","As flooding risk increases and beach erosion worsens, property values in coastal developments could fall sharply. Insurance costs are already rising for coastal properties in Jamaica."],
+["🪸","Reef Loss Undermines Tourism","moderate","Reefs offshore from Ironshore provide snorkelling and diving for hotel guests. Coral bleaching from warmer seas is degrading these reefs, reducing their tourism value."]],
+["Ironshore and Rose Hall represent the dilemma of high-value coastal development in a climate-vulnerable zone.",["Hurricane Gilbert (1988) caused catastrophic coastal property damage in St. James, with storm surge flooding reaching far inland.","JSRAT data identifies the Ironshore coastline as experiencing active erosion, with beaches narrowing year by year.","Several Ironshore hotels have invested in beach nourishment and groyne construction to combat erosion, with mixed results.","Rose Hall Great House — a heritage attraction — sits on elevated land, but surrounding resort infrastructure faces sea-level risk."]],
+[["🏖️","Beach Nourishment","Replenish eroding beaches and install groynes to keep sand in place."],["🌿","Sea-Grass Restoration","Replant sea-grass beds offshore to stabilise the seabed and reduce wave energy."],["📐","Building Setback Enforcement","Strictly enforce minimum distances between new buildings and the shoreline."],["🏗️","Elevate Ground Floors","Require new construction to raise ground floors above projected storm surge levels."]]],
+
+lucea:["🐢","Lucea, Hanover","coastal","Coastal Town","Hanover","Small historic port town on a natural harbour. Quiet agricultural parish with coastal exposure to the Caribbean Sea.",["Coastal","Agriculture","Small Harbour"],"moderate",
+[["⚓","Harbour & Fishing Pier Damage","moderate","Stronger hurricanes and rising seas will damage harbour infrastructure, displacing fishermen and disrupting the coastal economy."],
+["🐢","Sea Turtle Nesting Beach Loss","high","Hanover's beaches are among Jamaica's most important sea turtle nesting sites. Rising sea levels are eroding nesting beaches and warmer sand is altering hatchling sex ratios."],
+["🌾","Agricultural Vulnerability","moderate","Hanover farmers grow breadfruit, coconut, and mixed provisions. More variable rainfall and intense storms can destroy an entire growing season overnight."],
+["🌅","Emerging Eco-Tourism at Risk","low","Hanover is developing low-key eco-tourism around its beaches and rural landscapes. Climate change threatens the natural assets — beaches, coral, clean water — that this tourism depends on."]],
+["Hanover is a quiet agricultural parish with significant coastal biodiversity facing growing climate threats.",["Sea turtle monitoring by the Jamaica Environment Trust has documented nesting on Hanover beaches with warming affecting hatching success.","Hurricane Ivan (2004) caused widespread agricultural devastation across Hanover, destroying coconut palms and crops.","Small fishing communities along the Hanover coast have reported changes in fish behaviour and declining catch sizes.","Lucea's historic Fort Charlotte is exposed to coastal flooding risk as sea levels rise."]],
+[["🐢","Sea Turtle Protection","Protect and monitor nesting beaches; reduce light pollution that disorients hatchlings."],["🌊","Harbour Resilience Upgrades","Rebuild harbour infrastructure to standards that can withstand stronger storms."],["🌿","Coastal Vegetation Restoration","Restore natural coastal vegetation to protect beaches and reduce erosion."],["🌾","Diversified Farming Support","Help farmers grow a wider range of resilient crops to reduce storm vulnerability."]]],
+
+green_island:["🌾","Green Island / Rural Hanover","rural","Rural Coastal Area","Hanover","Quiet farming and fishing communities along the northern Hanover coast on gently rolling land near the sea.",["Mixed Farming","Fishing","Low-Lying Coast"],"moderate",
+[["🌀","Hurricane Exposure on Open Coast","high","The northern Hanover coast faces the open Caribbean Sea with limited natural shelter. Stronger hurricanes will bring increased flooding and wind damage to small farming and fishing communities."],
+["🐟","Fishing Viability Decline","moderate","Warmer water is pushing fish further from shore. More dangerous weather makes going to sea riskier, threatening traditional fishing livelihoods."],
+["🌾","Mixed Farm Crop Stress","moderate","Farmers grow coconuts, breadfruit, yams, and provisions. More variable rainfall, drought, and stronger storm winds will damage crops and reduce yields unpredictably."],
+["🌊","Coastal Road Erosion","moderate","Low-lying coastal roads linking small communities are increasingly vulnerable to wave action during storms, isolating communities and increasing transport costs."]],
+["Rural coastal communities in Hanover are among Jamaica's most isolated when climate disasters strike.",["Hurricane Ivan (2004) caused extensive agricultural damage across Hanover, with coconut palms taking years to replace.","Fishing communities along the Hanover coast have reported changes in catch composition, with traditional species harder to find inshore.","Coastal roads in northern Hanover have required repeated repairs following storm damage.","The JET has conducted sea turtle monitoring on Hanover beaches, noting reduced nesting activity in recent years."]],
+[["🌊","Coastal Road Elevation","Raise vulnerable sections of coastal roads above storm wave reach."],["🐟","Fish Aggregating Devices","Deploy FADs offshore to attract fish and help fishers access them more efficiently."],["🌴","Crop Diversification","Support farmers to replace aging coconut trees and diversify into more resilient crops."],["🚨","Community Disaster Preparedness","Train community members in disaster response and establish local emergency supply caches."]]],
+
+hanover_hills:["🌄","Hanover Interior Hills","mountain","Hilly Rural Area","Hanover","Rugged interior hills of Hanover covered in forest and small farming plots. Communities accessed only by narrow, winding roads.",["Forest Cover","Road Isolation","Subsistence Farming"],"moderate",
+[["⚠️","Landslides & Road Blockages","high","Communities in Hanover's interior hills are on narrow, steep roads easily blocked by landslides during intense rainfall, cutting them off from markets, schools, and medical care."],
+["🌧️","Subsistence Farm Flooding","moderate","Small hillside farms are vulnerable to soil erosion and crop damage during intense rainfall. Losing a season's crops is devastating for families with little financial reserve."],
+["💧","Declining Spring Water Sources","moderate","Remote communities rely on springs and streams for drinking water. Longer dry seasons reduce these flows, sometimes cutting off the community's only water source."],
+["🌲","Forest Degradation","moderate","Charcoal production and small-scale clearing pressure Hanover's forested hills. Climate change increases drought stress on trees and raises fire risk during dry seasons."]],
+["Hanover's interior communities are some of Jamaica's most isolated, with limited resources to respond to climate change.",["Landslides in Hanover's hills regularly damage or block community access roads, sometimes for weeks during wet season.","RADA surveys in Hanover documented farmers abandoning hillside plots due to increasing unpredictability of rainfall.","Spring water sources in Hanover's hills have been documented as flowing for shorter periods each year.","Charcoal production remains a major livelihood in Hanover's hills, creating a difficult trade-off with forest protection."]],
+[["💧","Rainwater Harvesting","Install community tanks to capture rain for drinking water during dry periods."],["🌲","Community Forest Protection","Work with communities to protect remaining forest and provide alternative livelihoods to charcoal."],["🛣️","Road Resilience Upgrades","Invest in better drainage and slope stabilisation on high-risk community access roads."],["🌱","Hillside Farming Support","Provide training in sustainable hillside farming techniques that reduce erosion."]]],
+
+negril:["🏖️","Negril, Westmoreland","coastal","Coastal Resort Area","Westmoreland","Famous 7-Mile Beach. Flat, sandy coast just above sea level. Jamaica's most visited beach resort.",["Low Elevation","Beachfront","Tourism"],"high",
+[["🌊","Sea-Level Rise & Flooding","high","Negril's 7-Mile Beach sits barely 1 metre above sea level. A 30–40cm rise combined with stronger storm surges could flood most of the beach strip by 2050, threatening hotels, homes, and roads."],
+["🏝️","Beach Erosion","high","Warming seas, stronger waves, and rising water levels are already eroding Negril's beach. Some areas have lost over 15 metres of width since the 1980s. Without intervention, the beach could largely disappear."],
+["🌀","Stronger Hurricanes","high","Negril's exposed northwest coast faces Atlantic hurricanes directly. Warmer seas fuel more intense storms. A Cat 4 storm surge could push water 3–5 metres inland, destroying low-lying properties."],
+["🐠","Coral Reef Bleaching","moderate","Negril's offshore reefs protect the beach from wave erosion. Warmer, more acidic seas are causing coral bleaching. As reefs weaken, the natural coastal barrier they provide is lost."]],
+["Negril and other coastal areas of Jamaica are already experiencing the effects of climate change.",["Hurricane Ivan (2004) caused catastrophic damage to Negril, destroying many hotels and homes along the beachfront.","JSRAT has flagged Negril as one of the most at-risk coastal areas in Jamaica.","Negril's beach has experienced significant erosion in recent decades, worsened by removal of natural sea-grass beds.","The Negril Great Morass, a wetland that acts as a natural flood buffer, has been drained in places, increasing flood risk."]],
+[["🌴","Restore Sea-Grass & Mangroves","Replanting coastal vegetation that protects beaches and absorbs storm energy."],["🏗️","Regulate Coastal Construction","Enforce minimum setback distances from the shoreline for all new buildings."],["🐠","Protect Coral Reefs","Reduce sewage and agricultural runoff that causes reef-damaging algal blooms."],["📋","Early Warning Systems","Invest in storm surge and flooding alerts so residents can evacuate in time."]]],
+
+savanna_la_mar:["🌴","Savanna-la-Mar, Westmoreland","coastal","Coastal Town","Westmoreland","Parish capital of Westmoreland. Historic low-lying coastal town prone to flooding and hurricane damage.",["Low-Lying Coast","Hurricane Prone","Sugar Industry"],"high",
+[["🌀","Extreme Hurricane Vulnerability","high","Savanna-la-Mar sits at sea level with no natural protection. Stronger future storms could produce surges that flood the entire town centre, threatening lives and the entire local economy."],
+["🏝️","Coastal Erosion","high","The low sandy coastline is being eroded by wave action. Sea-level rise will accelerate this, threatening beachfront fishing communities and eventually the town itself."],
+["🌾","Sugar Industry Collapse from Drought","moderate","Westmoreland's sugarcane farming faces drought stress, flooding damage, and reduced soil fertility. The closure of the Frome Sugar Factory has already devastated the local economy."],
+["🐟","Fishing Community Impact","moderate","Warmer seas drive fish to deeper, cooler water farther from shore. Coral bleaching destroys nursery habitats for juvenile fish, reducing catches."]],
+["Savanna-la-Mar has one of the most dramatic hurricane histories of any Jamaican town.",["A catastrophic hurricane in 1780 almost completely destroyed Savanna-la-Mar.","Hurricane Ivan (2004) caused severe flooding and structural damage across Westmoreland.","The closure of Frome Sugar Factory has devastated the Westmoreland economy.","Fishers in Westmoreland have reported declining catches over the past decade."]],
+[["🏗️","Sea Wall Construction","Build and maintain coastal protection structures around the most exposed parts of town."],["🌴","Mangrove Restoration","Restore mangrove belts along the coastline as natural storm buffers."],["🐟","Fishing Community Support","Train fishers in new techniques and provide boats capable of reaching fish in deeper waters."],["🌱","Agricultural Diversification","Support farmers to shift away from sugar cane toward more climate-resilient crops."]]],
+
+negril_morass:["🐊","Negril Great Morass","rural","Wetland Area","Westmoreland","A large freshwater wetland behind Negril's beach that acts as a natural flood buffer. Home to rare birds and endangered American crocodiles.",["Wetland","Flood Buffer","Biodiversity"],"high",
+[["🌿","Wetland Drainage & Habitat Loss","high","The morass has already been significantly drained for development and agriculture. Rising seas are converting freshwater wetland to saltwater habitat and killing native plant communities."],
+["🌊","Loss of Natural Flood Buffer","high","The morass acts as a giant natural sponge, absorbing rainfall and protecting Negril from flash flooding. As it is drained and degraded, this buffering function is lost."],
+["🦎","Wildlife & Biodiversity Collapse","high","The morass supports the endangered American crocodile, migratory birds, unique plants, and freshwater fish. Climate-driven saltwater intrusion and drought stress will devastate these communities of life."],
+["💧","Freshwater Supply Threat","moderate","The morass feeds freshwater aquifers supplying wells and springs for communities around Negril. As the wetland shrinks and saltwater intrudes, this resource is compromised."]],
+["The Negril Great Morass is one of Jamaica's most threatened ecosystems — and one of its most important.",["Extensive drainage of the morass for sugarcane farming in the 20th century reduced its area by more than half.","The Negril Environmental Protection Trust (NEPT) has documented significant degradation of the remaining morass.","American crocodiles in the morass are a protected species whose survival is tied to the wetland's health.","NEPA has listed the Negril Great Morass as a nationally important wetland requiring urgent protection."]],
+[["🛡️","Morass Legal Protection","Formally protect the remaining morass under law and enforce development exclusion zones."],["🌿","Wetland Restoration","Begin active restoration of degraded areas by blocking drainage channels and replanting."],["🦎","Crocodile Conservation","Monitor and protect crocodile populations while educating the community on their ecological value."],["💧","Freshwater Management","Manage water levels in the morass to maintain freshwater aquifer recharge."]]],
+
+westmoreland_interior:["🍬","Frome / Westmoreland Cane Belt","rural","Inland Rural Area","Westmoreland","Heart of Jamaica's sugarcane industry, centred on the Frome Sugar Factory. Flat interior plains dependent on reliable rainfall.",["Sugarcane","Drought Risk","Industry Decline"],"moderate",
+[["🏜️","Sugar Industry Collapse from Drought","high","Rising temperatures and longer dry seasons are reducing sugarcane yields. The closure of the Frome Sugar Factory has already devastated the local economy, and climate change makes any revival harder."],
+["💧","Cabarita River Water Stress","high","The Cabarita River, vital for irrigation and communities, faces reduced rainfall and increased evaporation from rising temperatures. Irrigation-dependent farming is increasingly precarious."],
+["🌾","Agricultural Transition Difficulty","moderate","Thousands of workers have skills and land suited to sugarcane. Transitioning to other crops requires investment and market access that is not readily available."],
+["🌀","Hurricane Wind & Flood Damage","moderate","The flat Westmoreland plains give hurricanes unobstructed sweep. Storm-force winds flatten crops while heavy rainfall causes extensive sheet flooding on the low-lying agricultural plains."]],
+["Westmoreland's agricultural heartland is caught between industrial decline and growing climate pressure.",["The closure of Frome Sugar Factory eliminated thousands of jobs in the Westmoreland interior.","The 2014–2016 drought severely affected farming across Westmoreland, with livestock deaths and crop failures.","Hurricane Ivan (2004) caused extensive flooding and crop damage across the flat Westmoreland interior.","RADA has been working with Westmoreland farmers on crop diversification programmes."]],
+[["🌿","Agricultural Diversification","Fund RADA programmes helping farmers transition from sugarcane to diverse, climate-resilient crops."],["💧","Irrigation Efficiency Upgrades","Replace old flood-irrigation channels with drip irrigation to use water more efficiently."],["🌱","Drought-Resistant Crops","Introduce drought-tolerant varieties of yam, cassava, and sweet potato."],["💼","Economic Diversification","Invest in non-agricultural employment in the Westmoreland interior."]]],
+
+st_elizabeth:["🧅","St. Elizabeth Breadbasket","rural","Inland Rural Area","St. Elizabeth","Jamaica's food bowl. Produces onions, sweet potato, yam and more. Jamaica's breadbasket.",["Food Production","Semi-Arid","Irrigation-Dependent"],"moderate",
+[["🥕","Threat to National Food Security","high","St. Elizabeth produces a huge share of Jamaica's domestic vegetables. If drought worsens, this threatens not just local farmers but the food supply for the entire island."],
+["🌱","Soil Degradation","moderate","Heavy rainfall strips topsoil quickly while dry spells harden the ground. Over time this reduces the fertility of St. Elizabeth's precious farming land."],
+["💧","Irrigation Water Loss","high","Many farmers depend on the Black River and groundwater for irrigation. Reduced rainfall means less water in the system. Competition for water between farming and drinking will increase."],
+["🌀","Hurricane Wind Damage","moderate","Stronger storms bring intense winds that can flatten entire crops overnight, leading to devastating financial losses for farmers with no insurance."]],
+["St. Elizabeth's agricultural significance makes climate change a food security issue for all Jamaicans.",["Drought in 2014–2016 caused widespread crop failures in St. Elizabeth, with onion and sweet potato yields falling over 40% in some areas.","The Black River has seen reduced dry-season flow, forcing farmers to pump from deeper wells.","Hurricane Dean (2007) caused catastrophic crop losses across southern parishes including St. Elizabeth.","FAO Jamaica has supported programmes to introduce drought-resistant crop varieties to St. Elizabeth farmers."]],
+[["💦","Reservoir Construction","Build small dams and reservoirs to store wet-season water for dry-season use."],["🧑‍🌾","Farmer Training & Insurance","Train farmers in climate-smart techniques and provide affordable crop insurance."],["🌱","Soil Conservation","Contour farming and cover crops to protect topsoil during heavy rain."],["📊","Climate-Smart Planting Calendars","Use Met Service seasonal forecasts to advise farmers on when to plant."]]],
+
+black_river:["🦢","Black River, St. Elizabeth","coastal","Coastal Wetland","St. Elizabeth","Jamaica's longest river meets the sea here. The Great Morass is a vast wetland ecosystem and crocodile habitat.",["Wetland","Biodiversity","Eco-Tourism"],"moderate",
+[["🌿","Wetland & Mangrove Loss","high","The Black River Great Morass is one of the Caribbean's largest remaining wetlands. Rising sea levels, saltwater intrusion, and drainage for agriculture threaten this irreplaceable ecosystem."],
+["🌊","Saltwater Intrusion","high","As sea levels rise, saltwater pushes further up the Black River and into the freshwater morass, killing freshwater plants and animals, and contaminating water sources for farming communities."],
+["🚣","Eco-Tourism Decline","moderate","Boat tours of the Black River and its crocodile population are a key eco-tourism attraction. Degradation of the wetland habitat will undermine this growing product."],
+["🐟","Fisheries Decline","moderate","The Black River estuary and morass are important nursery grounds for fish and shrimp. Habitat degradation will reduce fish populations and the livelihoods of fishing communities."]],
+["The Black River Great Morass is a nationally important ecosystem under growing climate pressure.",["The American crocodile population in the Black River is one of the largest in Jamaica and depends on the health of the morass.","Drainage of parts of the morass for sugarcane farming over decades has already reduced its size significantly.","Reduced dry-season flows in the Black River have been linked to declining rainfall in the St. Elizabeth hinterland.","NEPA has classified the Black River Lower Morass as a wetland of national importance."]],
+[["🦎","Wetland Protection Laws","Strictly enforce and expand legal protection for the Great Morass."],["🌱","Mangrove Replanting","Restore mangroves along the estuary to improve storm protection and habitat quality."],["🚣","Sustainable Eco-Tourism","Develop low-impact tourism that funds conservation of the wetland."],["💧","Water Flow Management","Manage river flows to ensure adequate freshwater reaches the morass during dry periods."]]],
+
+santa_cruz_mountains:["🗻","Santa Cruz Mountains, St. Elizabeth","mountain","Mountainous Area","St. Elizabeth","Rugged hills in the north of St. Elizabeth rising above the dry plains. Small farming communities on steep slopes.",["Steep Terrain","Watershed","Coffee Farming"],"moderate",
+[["⚠️","Landslides on Farming Slopes","high","More intense rainfall will trigger more frequent landslides, destroying crops, damaging farm tracks, and occasionally threatening homes on these steep slopes."],
+["💧","Watershed Degradation","high","Deforestation reduces the mountains' water-storing capacity, increasing flood risk during rain and water shortage during dry periods for communities downstream on the St. Elizabeth plains."],
+["☕","Coffee Farming Under Pressure","moderate","Rising temperatures at altitude are reducing the area suitable for high-quality coffee production, threatening livelihoods in remote communities."],
+["🌲","Forest Fire Risk","moderate","During extended dry seasons, the mountain forests become highly flammable. Climate-driven droughts create conditions for more frequent and destructive bush fires."]],
+["The Santa Cruz Mountains are an underappreciated lifeline for water and food production in St. Elizabeth.",["Charcoal burning has caused significant deforestation on Santa Cruz slopes, reducing their water retention.","Farmers experienced severe water shortages during the 2014–2016 drought, with some communities going months without reliable spring water.","Bush fires on the Santa Cruz Mountains have destroyed hundreds of hectares of forest in recent dry seasons.","NEPA has identified the Santa Cruz range as a priority area for watershed protection."]],
+[["🌲","Mountain Reforestation","Restore deforested slopes with native trees to protect the watershed and reduce landslide risk."],["🔥","Fire Prevention Programme","Establish firebreaks and community fire-watching programmes during dry seasons."],["☕","Shade-Grown Coffee Support","Promote shade-grown coffee that is more resilient to temperature increases."],["🛤️","Farm Track Maintenance","Invest in proper drainage on mountain farm tracks to prevent erosion and blockages."]]],
+
+treasure_beach:["🎣","Treasure Beach, St. Elizabeth","coastal","Coastal Fishing Community","St. Elizabeth","A string of quiet fishing villages on Jamaica's dry south coast. Known for artisanal fishing, community tourism, and a strong independent spirit.",["Fishing","Erosion Risk","Drought Exposed"],"high",
+[["🌊","Coastal Erosion & Beach Loss","high","Treasure Beach's distinctive dark-sand beaches are being steadily eroded by rising seas and stronger wave action, threatening beachfront properties and roads."],
+["🏜️","Severe Drought Impact","high","Treasure Beach sits in one of Jamaica's driest zones. Water is already scarce — the community relies on cisterns, trucked water, and a BREDS Foundation water system. Any worsening of drought directly threatens community survival."],
+["🐟","Artisanal Fishing Under Threat","high","Warming seas are reducing inshore fish populations. More unpredictable weather makes small boat fishing riskier. Declining catches and increased risk threaten the traditional fishing identity of this community."],
+["🌀","Hurricane & Swell Exposure","moderate","The south coast is exposed to hurricane storm surges and large swells. Stronger future storms could produce surges that flood the entire Treasure Beach strip of communities."]],
+["Treasure Beach is a model of community-based resilience — but faces increasingly serious climate threats.",["The BREDS Foundation has operated a solar-powered water system for years in response to severe water scarcity.","Hurricane Dean (2007) sent large swells along the south coast, causing significant damage to Treasure Beach.","Erosion at Treasure Beach has forced the relocation of fishing boats and threatened beachfront guesthouses.","Treasure Beach fishers have organised no-take zones in response to declining fish populations near shore."]],
+[["💧","Water Security Investment","Expand the community water system and increase household cistern capacity for drought resilience."],["🌿","Beach Vegetation Restoration","Restore sea-grape trees and coastal vegetation to slow beach erosion naturally."],["🐟","Marine Protected Area","Formally protect the reefs and fishing grounds around Treasure Beach."],["🏡","Coastal Setback Enforcement","Prevent new construction in the highest-risk erosion zone."]]],
+
+mandeville:["🌬️","Mandeville, Manchester","urban","Inland Urban Area","Manchester","Jamaica's coolest city at ~600m elevation. Known for its temperate climate, bauxite industry, and growing middle class.",["High Elevation","Bauxite Mining","Cool Climate"],"moderate",
+[["🌡️","Loss of Cool Climate Advantage","moderate","Mandeville's reputation as Jamaica's coolest city is at risk. As temperatures rise, the natural cool advantage will narrow. Air conditioning demand will increase significantly."],
+["⛏️","Bauxite Mining & Land Degradation","moderate","Decades of bauxite mining have left large areas of stripped, infertile land. Climate change worsens soil erosion on these degraded lands during intense rainfall."],
+["💧","Water Supply Stress","high","Mandeville depends on rainfall and spring sources for water supply. Longer dry seasons and reduced rainfall will strain the NWC system serving the growing city."],
+["🏘️","Hillside Flooding & Runoff","moderate","Rapid housing development on Manchester's hills creates impermeable surfaces. During intense rainfall, water rushes downhill, flooding lower streets faster than drainage can manage."]],
+["Mandeville's elevation has historically protected it from many coastal climate risks, but new vulnerabilities are emerging.",["Manchester has experienced water supply disruptions during dry seasons, with NWC implementing restrictions.","The Alcan/Jamalco bauxite operations in Manchester have left thousands of hectares of disturbed land requiring management.","Rapid suburban expansion in Mandeville has increased paved surfaces and worsened local flooding.","Jamaica Met Service data shows a warming trend in minimum temperatures across inland parishes including Manchester."]],
+[["💧","Rainwater Harvesting","Mandate rainwater collection systems on all new residential and commercial buildings."],["⛏️","Mined Land Rehabilitation","Accelerate restoration of bauxite-mined areas with native vegetation to prevent erosion."],["🌳","Maintain Urban Green Spaces","Protect Mandeville's parks and green spaces as the city grows."],["📋","Climate-Proof Development Planning","Update building codes to require better drainage design for hillside developments."]]],
+
+christiana:["🥦","Christiana, Manchester","rural","Highland Rural Area","Manchester","Cool highland farming town in northern Manchester. Produces Irish potatoes, carrots, and other temperate vegetables rarely grown elsewhere in Jamaica.",["Cool Highland Farming","Temperature Sensitive","Food Security"],"moderate",
+[["🌡️","Warming Threatens Temperate Crops","high","Christiana is one of the only places in Jamaica where Irish potatoes and carrots grow successfully due to cool, high elevation. Rising temperatures are reducing the area of viable farmland for these important crops."],
+["💧","Seasonal Water Insecurity","high","Longer dry seasons stress crops that require consistent moisture. Stream flows are declining. Without adequate water, the temperate vegetable industry that makes this area unique cannot survive."],
+["🌧️","Intense Rain & Soil Erosion","moderate","When rain comes it arrives in intense bursts that wash valuable topsoil from sloping farmland. Thin mountain soils take decades to form once lost."],
+["🐛","New Pest & Disease Pressure","moderate","Warmer temperatures allow pests previously limited by cool temperatures to survive and spread. The fall armyworm now threatens crops that were previously largely spared."]],
+["Christiana's unique cool-climate agriculture is a nationally important asset now under growing climate threat.",["Farmers around Christiana have reported declining Irish potato yields, with warmer nights cited as a key factor.","Drought during the 2014–2016 El Niño caused severe losses to vegetable farmers in the Christiana area.","The fall armyworm reached Jamaica in 2018 and has caused damage to maize and other crops in Christiana.","Manchester parish council has reported declining water availability in streams feeding Christiana farmland."]],
+[["🌡️","Cool-Climate Crop Research","Develop crop varieties suited to slightly warmer growing conditions."],["💧","Drip Irrigation Installation","Help farmers install water-efficient drip irrigation to stretch limited rainfall further."],["🌱","Cover Cropping & Mulching","Use cover crops and mulch to retain soil moisture and prevent erosion."],["🔬","Integrated Pest Management","Train farmers in eco-friendly pest control to manage new pest threats."]]],
+
+don_figuerero:["🌲","Don Figuerero Mountains, Manchester","mountain","Mountainous Area","Manchester","Forested mountain range forming the northern boundary of Manchester. Important watershed for rivers flowing to the south coast.",["Forest Watershed","Landslide Risk","Remote Communities"],"moderate",
+[["💧","Critical Watershed at Risk","high","The Don Figuerero Mountains are the source of rivers and springs supplying communities across south Manchester and St. Elizabeth. Deforestation and drought are reducing the mountains' capacity to store and release water."],
+["⚠️","Landslides on Remote Slopes","high","Communities in the Don Figuerero range are connected only by very narrow mountain roads. Landslides triggered by more intense rainfall regularly block these roads, isolating communities from emergency services."],
+["🌲","Forest Loss & Biodiversity","moderate","The Don Figuerero forests support unique bird species and plant communities. Charcoal production, small-scale clearing, and drought stress are reducing forest cover."],
+["🌡️","Temperature Increases at Altitude","moderate","Even at higher elevations, temperatures are measurably increasing, affecting the seasonal patterns that farmers and ecosystems depend on."]],
+["The Don Figuerero Mountains are a vital but largely overlooked water tower for south Jamaica.",["Community water supply systems in south Manchester have experienced reduced flows linked to watershed degradation in the Don Figuerero Mountains.","NEPA surveys have documented extensive deforestation on Don Figuerero slopes, primarily from charcoal production.","Landslides in the Don Figuerero range have blocked community roads multiple times during heavy rainfall.","The Jamaica Forestry Department has identified the Don Figuerero range as a priority area for reforestation."]],
+[["🌲","Urgent Reforestation","Plant native tree species on deforested slopes to restore watershed function."],["🪵","Alternative Livelihoods","Provide charcoal burners with alternative income sources to reduce pressure on forests."],["🛤️","Road Resilience","Improve drainage and stabilisation on mountain access roads."],["💧","Spring Protection","Fence and protect spring catchment areas from livestock damage."]]],
+
+clarendon:["🌾","South Clarendon Plains","rural","Inland Rural Area","Clarendon","Dry limestone plains used for sugar cane and cattle farming. One of Jamaica's driest regions.",["Agriculture","Dry Climate","Flat Terrain"],"moderate",
+[["🏜️","Intensified Drought","high","South Clarendon is already one of the driest parts of Jamaica. Climate models project longer and more severe dry seasons. Rivers and springs may dry up for months at a time."],
+["🌿","Crop Failure & Food Insecurity","high","As drought worsens, yields of yam, peas, and vegetables will fall. Subsistence farmers face food insecurity, loss of income, and may be forced to leave their communities."],
+["💧","Water Shortages","moderate","NWC water supply to parts of Clarendon is already unreliable. Declining rainfall and reduced river flows will worsen shortages, forcing communities to use untreated water sources."],
+["🦗","Invasive Pests","moderate","Warmer, drier conditions favour the spread of agricultural pests. The fall armyworm thrives in warmer conditions and could cause widespread crop losses across Clarendon."]],
+["Inland agricultural communities are already feeling the pressure of changing rainfall patterns.",["The 2014–2016 drought devastated farming in Clarendon, with the government declaring a national disaster.","NWC has implemented water restrictions in Clarendon multiple times due to reduced Rio Minho river flows.","The fall armyworm arrived in Jamaica in 2018 and has damaged maize and other crops across Clarendon.","PIOJ data shows declining agricultural output in Clarendon as rainfall becomes less predictable."]],
+[["💧","Rainwater Harvesting","Tanks and cisterns to store rain when it falls for use during dry periods."],["🌱","Drought-Resistant Crops","Shift to varieties of yam, cassava, and vegetables bred to withstand drier conditions."],["🚿","Drip Irrigation","Efficient watering systems that use far less water than traditional flood irrigation."],["🌳","Agroforestry","Planting shade trees among crops to retain soil moisture and reduce temperatures."]]],
+
+may_pen:["🏬","May Pen, Clarendon","urban","Urban Area","Clarendon","Parish capital and fastest-growing inland city on the Rio Minho river plain. A major commercial hub for central Jamaica.",["River Flooding","Urban Expansion","Heat Stress"],"high",
+[["🌊","Rio Minho River Flooding","high","May Pen is built on the Rio Minho floodplain. Intense rainfall causes the river to overflow regularly, flooding homes, businesses, and the busy market town."],
+["🌡️","Extreme Urban Heat","high","May Pen's inland location in one of Jamaica's driest regions makes it one of Jamaica's hottest towns. Extreme heat days could regularly reach 38°C by 2050, creating serious health risks."],
+["💧","Water Supply Insecurity","high","The Rio Minho both floods May Pen and supplies its water. Climate change means the river runs very high during storms and very low during droughts — creating both flooding and water shortage problems."],
+["🏭","Commercial & Industrial Flood Losses","moderate","May Pen is a significant commercial centre for central Jamaica. Repeated flooding of business premises and the main market causes substantial economic losses."]],
+["May Pen exemplifies the double climate challenge: flooding and drought, sometimes in the same year.",["May Pen experienced major flooding in 2017 and 2023 when the Rio Minho inundated large sections of the town.","NWC has implemented water supply restrictions in Clarendon multiple times due to reduced Rio Minho flows.","May Pen market — one of the largest in rural Jamaica — has been damaged by floodwater on multiple occasions.","The Jamaica Manufacturers Association has cited flooding in May Pen as a major deterrent to industrial investment."]],
+[["🌊","Rio Minho Flood Management","Dredge the river channel and create upstream retention basins to reduce peak flood levels."],["🌳","Urban Greening for Heat","Plant shade trees along May Pen's main streets to reduce the urban heat island."],["💧","Water Storage Infrastructure","Build reservoirs to maintain supply during both drought and flood conditions."],["🏗️","Flood-Resilient Market","Rebuild May Pen's market on an elevated platform with drainage to prevent flood damage."]]],
+
+rocky_point:["🐟","Rocky Point / Milk River, Clarendon","coastal","Coastal Rural Area","Clarendon","Low-lying fishing and farming communities on Clarendon's south coast. Home of the famous Milk River Mineral Bath.",["Very Low Coast","Sea Level Risk","Fishing"],"high",
+[["🌊","Extreme Sea-Level Rise Exposure","high","The Clarendon south coast around Rocky Point is some of the lowest-lying land in Jamaica. A rise of 30–40cm combined with storm surges will regularly flood entire communities within decades."],
+["🏜️","Saltwater Intrusion into Farmland","high","Rising seas push saltwater into the coastal agricultural plain. Saltwater intrusion is already reducing farm productivity, making soil increasingly unsuitable for crops and contaminating irrigation water."],
+["🐟","Coral & Fisheries Decline","moderate","Warming, more acidic water and increased runoff are degrading marine ecosystems offshore from Rocky Point, reducing fish stocks and the livelihoods of fishing families."],
+["🏊","Milk River Mineral Bath at Risk","moderate","The Milk River Mineral Bath — one of the world's most mineralised therapeutic springs — faces saltwater intrusion that could alter the spring's mineral composition, destroying its heritage value."]],
+["The Clarendon south coast is one of Jamaica's most overlooked climate-vulnerable zones.",["The Milk River Mineral Bath has operated since the 18th century and is listed as the most radioactively mineralised therapeutic spa in the world.","Clarendon's south coast fishing communities have reported significant declines in reef fish catches over the past decade.","Saltwater intrusion into farmland along the Clarendon south coast has been documented by RADA, with increasing soil salinity.","Storm surges during Hurricane Ivan (2004) flooded communities along the Clarendon south coast."]],
+[["🌿","Coastal Mangrove Buffer","Restore mangrove belts along the coast to absorb storm surge and reduce saltwater intrusion."],["🌾","Saline-Tolerant Crops","Introduce crop varieties that can survive in slightly saline soil conditions."],["💧","Freshwater Well Protection","Seal and protect freshwater wells to prevent saltwater contamination."],["🏊","Mineral Bath Monitoring","Monitor the Milk River spring chemistry closely to detect early signs of saltwater intrusion."]]],
+
+clarendon_hills:["⛰️","Clarendon Hills / Mocho Mountains","mountain","Mountainous Area","Clarendon","Rugged mountains in the north of Clarendon. Remote farming communities growing yam, coffee, and provisions on steep slopes.",["Steep Slopes","Landslide Risk","Remote"],"moderate",
+[["⚠️","Landslides on Remote Hillsides","high","The Mocho Mountains are among Jamaica's most landslide-prone terrain. More intense rainfall on steep slopes triggers landslides that destroy crops, block roads, and threaten homes."],
+["🏜️","Drought Despite High Elevation","high","Parts of the Clarendon Hills are in rain shadows, making them drier than expected. Climate change is extending dry periods, stressing farming communities that lack access to irrigation."],
+["☕","Coffee & Provision Farming Stress","moderate","Warmer, drier conditions at these elevations are reducing yields and pushing optimal growing conditions onto increasingly steep and marginal land."],
+["🌲","Forest Loss & Watershed Risk","moderate","Deforestation reduces water storage capacity, worsening floods downstream while reducing dry-season water availability in the hills."]],
+["The Mocho Mountains and Clarendon Hills are vital for water supply but face growing pressure.",["Communities in the Mocho Mountains have experienced road blockages due to landslides, with some areas cut off for weeks.","Coffee farmers in Clarendon's hills have documented declining yields over the past decade.","The Rio Minho, which floods May Pen downstream, originates in the Clarendon Hills.","The Jamaica Forestry Department has identified Clarendon Hills as a zone needing urgent reforestation."]],
+[["🌲","Hillside Reforestation","Restore tree cover on deforested slopes to slow runoff and reduce landslide risk."],["☕","Climate-Adapted Coffee Varieties","Introduce more heat-tolerant coffee varieties to maintain farm viability."],["💧","Rainwater Harvesting","Install community water tanks to capture rain for use during dry periods."],["🛣️","Mountain Road Stabilisation","Improve drainage and slope stabilisation on high-risk community access roads."]]],
+
+cockpit:["🌿","Cockpit Country, Trelawny","mountain","Hilly Forest Area","Trelawny","Rugged karst limestone landscape. Watershed for major rivers. Home to Accompong Maroons.",["Karst Terrain","Water Source","Rural Communities"],"moderate",
+[["💧","Watershed Vulnerability","high","Cockpit Country's limestone karst stores rainfall and slowly releases it into rivers supplying Trelawny, St. Elizabeth, St. James, and St. Ann. Climate change threatens this critical water supply function."],
+["🦋","Biodiversity & Forest Loss","moderate","Cockpit Country is home to many species found nowhere else on Earth. Changing rainfall, rising temperatures, and invasive species threaten ecosystems that, once lost, cannot be recovered."],
+["🏘️","Community Isolation","moderate","The Accompong Maroon community and other residents depend on narrow roads through rugged terrain. Landslides and floods can cut communities off for days or weeks."],
+["🌽","Farming Stress","moderate","Small farmers grow yam, dasheen, and provisions. Unpredictable rainfall — both floods and drought — makes it harder to maintain yields and plan planting schedules."]],
+["Cockpit Country is one of the most ecologically important and least understood areas of Jamaica.",["Campaigns to prevent bauxite mining in Cockpit Country argued that mining would damage its vital water-storage function.","The Government of Jamaica designated Cockpit Country as a protected area in 2017.","Yallahs River, which originates near Cockpit Country, has experienced reduced dry-season flows.","UWI researchers have documented that Cockpit Country contains hundreds of unique species, many vulnerable to a warming climate."]],
+[["🛡️","Strengthen Protected Area Laws","Enforce and expand legal protection for Cockpit Country's forests."],["💧","Karst Water Mapping","Map underground water flows to better protect and manage this vital resource."],["🌿","Agroforestry Support","Support farmers to use forest-friendly farming methods that protect the watershed."],["🤝","Community-Based Conservation","Engage Maroon communities as stewards of Cockpit Country's natural resources."]]],
+
+falmouth:["⚓","Falmouth, Trelawny","coastal","Coastal Heritage Town","Trelawny","Historic Georgian town and cruise ship port at sea level on Jamaica's north coast. One of the best-preserved colonial towns in the Caribbean.",["Heritage Site","Cruise Port","Sea Level Risk"],"high",
+[["🏛️","Historic Town Centre Flooding","high","Falmouth's remarkable Georgian architecture sits barely above sea level. Rising seas and stronger storm surges directly threaten these 18th and 19th century buildings."],
+["🌊","Sea-Level Rise Inundation","high","Much of Falmouth's town centre and waterfront could be regularly inundated by tidal flooding by 2050. The cruise ship pier and surrounding infrastructure are directly in the path of sea-level rise."],
+["🚢","Cruise Tourism Disruption","moderate","The Falmouth Cruise Ship Pier is one of the Caribbean's largest. Flooding and infrastructure damage can disrupt cruise calls, costing millions in lost revenue and jobs."],
+["🐠","Coral Reef & Marine Habitat Loss","moderate","The reefs offshore from Falmouth provide coastal protection and support snorkelling tourism. Warming seas and water quality issues threaten these reefs."]],
+["Falmouth is one of the most historically significant towns in Jamaica — and one of the most exposed to sea-level rise.",["Falmouth has been designated a heritage town by the Jamaica National Heritage Trust.","The Falmouth Cruise Ship Pier, opened in 2011, is the largest purpose-built cruise pier in the Caribbean.","Coastal flooding already affects parts of Falmouth during heavy rainfall and storm surges.","The Martha Brae River near Falmouth has been affected by reduced freshwater flow during drought periods."]],
+[["🏛️","Heritage-Sensitive Flood Defences","Design flood barriers that protect historic buildings without destroying their character."],["📐","Elevation of Critical Infrastructure","Raise road levels and utility infrastructure above projected flood levels."],["🌊","Living Shoreline","Use natural coastal features like mangroves and oyster reefs as flood protection."],["📋","Managed Retreat Planning","Develop long-term plans for protecting or relocating the most at-risk structures."]]],
+
+trelawny_interior:["🥥","Trelawny Interior / Albert Town","rural","Inland Rural Area","Trelawny","Farming communities in the hills above Cockpit Country. Jamaica's famous yam-growing heartland.",["Yam Farming","Rainfall Dependent","Market Agriculture"],"moderate",
+[["🥔","Yam Farming Under Climate Stress","high","Trelawny is Jamaica's most famous yam-growing parish. Unpredictable rainfall — intense bursts followed by long dry spells — makes it increasingly difficult to grow yellow yam and other varieties requiring consistent soil moisture."],
+["🌧️","Intense Rain on Farmed Slopes","moderate","Yam farming takes place on rolling hills and slopes. Intense rainfall washes away carefully built yam mounds and erodes topsoil, requiring farmers to rebuild after each major rain event."],
+["💧","Water Supply for Farming","moderate","The limestone karst country means water soaks into the ground quickly. Springs and streams relied on for water can dry up during extended droughts."],
+["🌡️","Heat Stress on Yam Crops","moderate","Jamaica's premium yam varieties are sensitive to high temperatures during tuber formation. Rising temperatures are reducing tuber quality and yield, threatening thousands of farming livelihoods."]],
+["Trelawny's yam industry is a nationally important cultural and economic asset now facing a climate reckoning.",["The World Reggae Festival Yam Award has documented declining yields from top farmers in recent years.","Drought during 2014–2016 damaged yam crops across Trelawny, with RADA estimating losses in the tens of millions of dollars.","The Albert Town market — Jamaica's main yam trading hub — has seen increased price volatility linked to climate uncertainty.","UWI researchers working with RADA have introduced drought-tolerant yam varieties in pilot programmes in Trelawny."]],
+[["🥔","Drought-Tolerant Yam Varieties","Accelerate development and distribution of yam varieties that require less water."],["🌱","Mulching & Soil Conservation","Train farmers in mulching techniques that retain soil moisture around yam hills."],["💧","Karst Spring Protection","Protect spring catchment areas from pollution and overuse."],["📊","Market Price Stabilisation","Develop crop insurance and marketing boards to protect farmers from climate-driven price swings."]]],
+
+ocho_rios:["🚢","Ocho Rios, St. Ann","coastal","Coastal Resort Town","St. Ann","Major cruise ship destination and resort town. Surrounded by hilly terrain and the famous Dunns River Falls.",["Cruise Tourism","Coastal","Hilly Backdrop"],"high",
+[["🪸","Coral Reef Bleaching","high","Ocho Rios's reefs attract thousands of snorkellers and divers annually. Mass bleaching from warmer seas is already damaging them. Without healthy reefs, the marine tourism product that drives Ocho Rios's economy will collapse."],
+["⛰️","Flash Floods from Surrounding Hills","high","Ocho Rios is ringed by steep hills. During intense rainfall, water funnels rapidly into the town. The White River and Dunns River can overflow quickly, sending flood water across the main road and into the tourist strip."],
+["🏖️","Beach Loss","moderate","Main Beach and Mallards Beach have narrowed compared to decades past. Rising sea levels and stronger waves will further erode these beaches, damaging beachfront businesses."],
+["💦","Dunns River Falls Safety Risk","moderate","Dunns River Falls — Jamaica's most visited attraction — becomes dangerous during heavy rainfall. More unpredictable downpours will threaten visitor safety and force cancellations."]],
+["Ocho Rios is one of the most tourism-dependent towns in Jamaica, making climate resilience an economic necessity.",["Coral bleaching events in 2005 and 2016 caused widespread reef damage along Jamaica's north coast including Ocho Rios.","Flash flooding on the main road through Ocho Rios has disrupted cruise day passengers on multiple occasions.","Dunns River Falls has been temporarily closed following heavy rainfall events due to safety concerns.","JTB has identified coastal erosion as one of the top threats to Jamaica's north coast tourism product."]],
+[["🪸","Reef Restoration","Coral gardening and reef restoration programmes to rebuild bleached reef structures."],["🚦","Flash Flood Early Warning","Install rain gauges and automated alerts for residents and tourists in flood-prone zones."],["🏖️","Beach Nourishment","Strategically add sand to eroding beaches and protect them with offshore structures."],["🗺️","Diversify Tourist Experiences","Develop inland cultural and heritage tourism to reduce reliance on vulnerable coastal attractions."]]],
+
+st_ann_interior:["🌱","St. Ann Interior / Brown's Town","rural","Inland Rural Area","St. Ann","Rolling hills and farming communities in the interior of St. Ann. Known for citrus, ackee, yam, and the birthplace of Marcus Garvey.",["Citrus Farming","Rainfall Variability","Heritage"],"moderate",
+[["🍊","Citrus Farming Decline","high","St. Ann is Jamaica's main citrus-growing parish. Climate change — through drought stress, temperature increases, and altered rainfall — is making citrus more vulnerable and expanding the disease-spreading citrus greening psyllid."],
+["💧","Limestone Aquifer Stress","high","Much of St. Ann's interior sits on limestone karst storing water in underground aquifers. Extended droughts are reducing recharge rates, lowering water tables, and threatening water supply for farming and communities."],
+["🌡️","Heat Stress on Mixed Farming","moderate","Farmers grow ackee, yam, breadfruit, and vegetables alongside citrus. Rising temperatures and erratic rainfall stress these crops, increasing the risk of total crop failure."],
+["🌧️","Soil Erosion on Rolling Hills","moderate","St. Ann's interior hills are prone to soil erosion during intense rain. Loss of topsoil reduces long-term farm fertility, making farming increasingly marginal."]],
+["St. Ann's interior combines critical water resources, important agriculture, and Jamaica's proud heritage.",["Citrus greening disease has devastated Jamaica's orange industry, with climate change worsening conditions for the disease-carrying insect.","Rivers originating in St. Ann's interior, including those feeding Ocho Rios, have experienced reduced dry-season flows.","Brown's Town, birthplace of Marcus Garvey, faces heat stress and water insecurity typical of Jamaica's inland rural towns.","RADA has supported citrus rehabilitation programmes in St. Ann, introducing disease-resistant varieties."]],
+[["🍊","Citrus Disease Resistance","Introduce HLB-tolerant citrus varieties and support farmers to replant with disease-resistant stock."],["💧","Aquifer Recharge Protection","Protect limestone recharge zones from development and pollution."],["🌱","Intercropping & Diversification","Support farmers to grow diverse crops between citrus rows to maintain income when citrus fails."],["☔","Rainwater Harvesting Systems","Install farm and community tanks to capture rain for use during dry spells."]]],
+
+discovery_bay:["🏭","Discovery Bay / Reynolds Pier, St. Ann","coastal","Coastal Industrial Area","St. Ann","A deep natural bay used for bauxite export. The Reynolds Pier ships alumina. Important UWI marine research station nearby.",["Industrial Coast","Bauxite Dust","Storm Exposure"],"moderate",
+[["🌀","Industrial Port Hurricane Exposure","high","The Reynolds Pier at Discovery Bay is a major export point for bauxite and alumina. A direct north coast hurricane hit could destroy port infrastructure, halting exports and costing hundreds of millions in damages."],
+["☁️","Bauxite Dust & Air Quality","moderate","Bauxite dust from loading operations already affects air quality. Warmer, drier conditions will increase the time dust is airborne, worsening respiratory health impacts on the surrounding community."],
+["🪸","Reef Damage from Industry & Climate","high","Discovery Bay has a UWI marine research station and important reef systems. Bauxite dust settling on reefs causes damage. Warmer seas and coral bleaching add further pressure to both biodiversity and scientific research."],
+["🌊","Coastal Erosion Around the Bay","moderate","Rising sea levels and stronger storm waves are eroding the coastline around Discovery Bay, threatening beachfront property and the local fishing economy."]],
+["Discovery Bay is a living example of the complex intersection of industrial development and environmental vulnerability.",["The Discovery Bay Marine Lab, operated by UWI, is one of the most important coral reef research facilities in the Caribbean and has documented accelerating reef decline.","Bauxite dust from the Reynolds Pier has been a community health concern for decades.","Hurricane Gustav (2008) caused significant damage to north coast infrastructure including the Discovery Bay area.","Coral bleaching events in 2005 and 2016 severely damaged reefs in Discovery Bay, already stressed by bauxite operations."]],
+[["🪸","Reef Monitoring & Restoration","Invest in coral restoration adjacent to Discovery Bay and enforce dust-mitigation at the pier."],["🏭","Industrial Dust Control","Require the bauxite terminal to use dust suppression and enclosed conveyor systems."],["🌊","Port Infrastructure Hardening","Upgrade pier infrastructure to withstand Category 4–5 hurricane winds and storm surges."],["🌿","Shoreline Vegetation Restoration","Restore coastal vegetation around the bay to slow erosion and improve water quality."]]],
+
+st_ann_hills:["☕","St. Ann Highlands / Claremont","mountain","Highland Rural Area","St. Ann","Elevated farming communities in the hills of St. Ann. Cooler temperatures support diverse agriculture.",["Cooler Elevation","Soil Erosion Risk","Water Source"],"moderate",
+[["💧","Highland Watershed Under Stress","high","The elevated farmland around Claremont feeds important rivers and springs below. As temperatures rise and rainfall becomes more erratic, these watersheds store less water, creating increasing water insecurity downstream."],
+["🌱","Diverse Highland Farming at Risk","moderate","The cooler, wetter highlands support coffee, yam, ackee, and vegetables. Climate change is narrowing the window of suitable growing conditions with warmer temperatures and unpredictable rainfall."],
+["⚠️","Landslides on Agricultural Slopes","moderate","Farming on steeper slopes creates conditions where intense rainfall can trigger landslides, destroying crops and sometimes threatening homesteads."],
+["🌲","Forest & Biodiversity Pressure","moderate","Deforestation for farming combined with climate stress is reducing habitat quality and fragmenting wildlife corridors in this important transition zone."]],
+["The St. Ann highlands are a productive and biodiverse zone whose water supply importance is often underappreciated.",["Several rivers important to communities in St. Ann's coastal zone, including rivers feeding Ocho Rios, originate in the St. Ann highlands.","NEPA surveys have documented significant deforestation on slopes around Claremont in recent decades.","Farmers in the Claremont area have reported increasing difficulty timing planting with rainfall seasons as weather patterns shift.","The St. Ann highlands are identified in Jamaica's National Forest Management Plan as a priority zone for watershed protection."]],
+[["🌲","Watershed Reforestation","Restore forest cover on highland slopes above water-dependent communities."],["🌱","Shade-Grown Agroforestry","Support farmers to integrate trees into their farms for both production and ecological benefit."],["💧","Spring Flow Monitoring","Monitor spring and river flows in the highlands to detect early warning signs of water stress."],["🛤️","Slope Road Drainage","Improve drainage on farm access roads to prevent road-triggered landslides."]]],
+
+port_maria:["🌊","Port Maria, St. Mary","coastal","Coastal Agricultural Town","St. Mary","Small north-coast parish capital. Surrounded by banana and coconut plantations. Gateway to the lush hills of St. Mary.",["Agriculture","North Coast","Fishing"],"moderate",
+[["🍌","Banana & Coconut Plantation Damage","high","St. Mary's banana and coconut industries have been devastated by disease and storm damage. Stronger hurricanes will flatten plantations more frequently while new fungal diseases thrive in warmer conditions."],
+["🌧️","Heavy Rainfall & River Flooding","high","St. Mary is one of Jamaica's wetter parishes. More intense rainfall events will cause rivers to rise rapidly, flooding coastal communities and cutting off roads."],
+["🐟","Fishing Industry Decline","moderate","Coral bleaching, warmer waters, and stronger storms are reducing fish populations and making fishing more dangerous for Port Maria's fishing community."],
+["🛣️","Community Isolation from Landslides","moderate","Many communities in St. Mary are only accessible by narrow mountain roads. More intense rainfall will trigger more frequent landslides that block these roads and delay emergency services."]],
+["St. Mary's agricultural richness is increasingly threatened by climate variability.",["Hurricane Gilbert (1988) devastated St. Mary's banana industry, from which it took over a decade to partly recover.","The banana industry has been severely affected by Tropical Race 4 (TR4) fungal disease, which thrives in warmer conditions.","Flooding in St. Mary during heavy rain events has repeatedly blocked the main coastal road.","Fishing communities in St. Mary have reported declining catch sizes over the past decade."]],
+[["🌱","Diversify Away from Banana Monoculture","Support farmers to grow a wider range of crops to spread climate risk."],["🛣️","Slope Stabilisation","Invest in landslide prevention on road corridors to keep communities connected."],["🐟","Marine Protected Areas","Establish no-take zones to allow fish populations to recover."],["💧","Watershed Management","Protect forested hillsides that regulate water flow and reduce flood risk downstream."]]],
+
+st_mary_interior:["🍌","St. Mary Interior / Gayle","rural","Inland Rural Area","St. Mary","Hilly interior of one of Jamaica's wettest parishes. Banana, coconut, and plantain cultivation on steep hillsides.",["High Rainfall","Banana Farming","Landslide Risk"],"high",
+[["🍌","Banana Industry Climate Collapse","high","St. Mary's hillsides have grown bananas for generations. More intense hurricanes can flatten plantations overnight, rising temperatures favour Panama disease, and erratic rainfall is making farming increasingly unviable."],
+["⚠️","Landslides on Steep Hillsides","high","St. Mary's wet, hilly interior is one of Jamaica's most landslide-prone areas. More intense rainfall will increase the frequency and scale of landslides that bury farms, block roads, and destroy homes."],
+["🌧️","River Flooding in Farm Valleys","moderate","Valleys carry rivers that overflow during intense rain, destroying crops and depositing sediment that reduces soil fertility over time."],
+["🌡️","Pest & Disease Expansion","moderate","Warmer temperatures allow agricultural pests and Black Sigatoka banana disease to survive year-round, already causing major losses."]],
+["St. Mary's agricultural richness is being steadily eroded by disease, storms, and changing climate.",["Hurricane Gilbert (1988) destroyed most of St. Mary's banana industry, taking over a decade to partly recover.","Black Sigatoka disease has spread rapidly through Jamaica's banana farms, with St. Mary among the hardest-hit.","Landslides in St. Mary during the 2017 wet season blocked multiple community roads, cutting off farming villages.","Banana export volumes from Jamaica have declined sharply over 30 years, driven by disease, hurricane damage, and climate."]],
+[["🍌","Disease-Resistant Banana Varieties","Introduce varieties with resistance to Panama disease and Sigatoka."],["🌿","Crop Diversification","Support farmers to grow mixed crops alongside or instead of banana to spread risk."],["🌲","Slope Stabilisation Planting","Plant bamboo and native vegetation on landslide-prone slopes between farm plots."],["🛡️","Crop Insurance for Smallholders","Create affordable crop insurance products that protect farmers from hurricane losses."]]],
+
+annotto_bay:["🏭","Annotto Bay, St. Mary","coastal","Coastal Industrial Town","St. Mary","Small industrial town at the mouth of the Wag Water River where it meets the north coast. Historically a banana export port.",["River Mouth","Flood Risk","North Coast"],"high",
+[["🌊","River Mouth Flooding","high","Annotto Bay sits where the Wag Water River meets the sea — a double flood risk. The river rises rapidly during heavy mountain rain while storm surges from the sea push water inland simultaneously."],
+["🌀","North Coast Hurricane Exposure","high","Annotto Bay's north-facing coast is exposed to hurricane storm surges. Low-lying coastal areas and the river mouth are particularly vulnerable to the 3–5 metre surges that stronger future hurricanes could produce."],
+["🐟","Fishing & Coastal Livelihoods","moderate","Fishing communities face both warming seas reducing fish populations and stronger storms making fishing more dangerous. Traditional livelihoods are becoming increasingly precarious."],
+["🛣️","Coastal Road Vulnerability","moderate","The main coastal road through Annotto Bay is low-lying and exposed to both river flooding and wave action. Climate change will increase the frequency and severity of road flooding, disrupting traffic and supply chains."]],
+["Annotto Bay's geography — at a major river mouth on an exposed coast — creates compound climate risks.",["The Wag Water River has flooded Annotto Bay on multiple occasions, with major floods recorded in 2010 and 2017.","The river flood during Hurricane Ivan (2004) caused widespread damage to Annotto Bay and surrounding communities.","The NWA has repeatedly repaired the coastal road section through Annotto Bay following storm damage.","Fishing communities in Annotto Bay report increasingly rough seas and unpredictable weather making fishing more dangerous."]],
+[["🌊","Flood Defence at River Mouth","Build flood barriers and improve river channel management at the Wag Water–sea junction."],["🛣️","Coastal Road Elevation","Raise the most vulnerable sections of the coastal road above storm surge levels."],["🌿","Mangrove Restoration","Restore mangroves at the river mouth to reduce storm surge penetration inland."],["🚨","Compound Flood Warning System","Install both river level and wave height monitors to give early warning of combined flood events."]]],
+
+wag_water_valley:["💧","Wag Water Valley, St. Mary","mountain","Mountainous Riverine Area","St. Mary","A dramatic valley carved by the Wag Water River flowing from the Blue Mountains to the north coast.",["Flash Flooding","Landslides","River Corridor"],"high",
+[["🌊","Catastrophic Flash Flooding","high","The Wag Water River rises from the Blue Mountains through a steep, narrow valley. During intense rainfall, the river rises 3–5 metres within hours, sending torrents of water, boulders, and debris through the valley toward the coast."],
+["⚠️","Valley Communities at Landslide Risk","high","Communities along the valley are hemmed in by steep slopes that have experienced numerous landslides. More intense rainfall will trigger more frequent and larger slides, threatening homes, farms, and the only road."],
+["🛣️","Road Infrastructure Repeatedly Destroyed","high","The narrow road through the valley is repeatedly damaged by floods and landslides. Every reconstruction is followed by the next weather event. Climate change makes this cycle increasingly unsustainable."],
+["💧","Water Supply for Kingston","moderate","The Wag Water River feeds reservoirs that supply part of Kingston's water. Increased landslides and erosion pollute the river, increasing treatment costs and sometimes requiring supply restrictions."]],
+["The Wag Water Valley is one of Jamaica's most flood and landslide vulnerable river corridors.",["The Wag Water Valley experienced devastating floods in October 2017 that killed residents and destroyed homes and roads.","The main road through the valley has been repeatedly destroyed and rebuilt, with ODPEM classifying it as a high disaster risk zone.","Sediment from Wag Water Valley landslides has repeatedly affected Kingston's water supply reservoir quality.","Community members in the Wag Water Valley have called for permanent resettlement support after repeated disasters."]],
+[["🏘️","Planned Community Resettlement","Work with communities to relocate the most at-risk households to safer land outside the flood zone."],["🌲","Valley Slope Reforestation","Plant native trees on deforested slopes to slow runoff and stabilise soils."],["🛣️","Climate-Resilient Road Design","Rebuild the valley road with bridges instead of fords and better drainage."],["🚨","Flash Flood Early Warning","Install upstream rain gauges linked to community sirens for early evacuation."]]],
+
+portland:["🌧️","Port Antonio, Portland","coastal","Coastal Rainforest Area","Portland","Jamaica's wettest parish. Dramatic scenery with the Blue Mountains behind. Known for eco-tourism, the Rio Grande, and the Blue Lagoon.",["High Rainfall","Eco-Tourism","Flood Risk"],"high",
+[["🌧️","Extreme Rainfall & Flash Flooding","high","Portland already receives up to 3,000mm of rain per year. Climate change will intensify rainfall events. The Rio Grande and other rivers can rise 3–4 metres within hours during tropical systems."],
+["⚠️","Landslides on Steep Terrain","high","Portland's steep slopes are highly unstable. More frequent and intense rainfall will increase landslide frequency, threatening communities, farms, and the only road connecting Portland to the rest of Jamaica."],
+["🏊","Blue Lagoon Ecosystem at Risk","moderate","The Blue Lagoon's unique mix of fresh and saltwater creates a rare ecosystem. Rising sea levels and saltwater intrusion may alter this delicate balance and damage the ecosystem that makes it world-famous."],
+["🌿","Eco-Tourism Infrastructure Damage","moderate","Portland's eco-tourism — rafting on the Rio Grande, hiking, and beach tourism — depends on natural assets threatened by climate change. Flooded rivers and landslide-blocked trails will periodically shut down the tourism product."]],
+["Portland's extraordinary natural beauty makes it both ecologically precious and highly climate-exposed.",["Portland was among the hardest-hit parishes during Hurricane Dean (2007), with widespread flooding and landslides.","The main road through Portland (A4) has been blocked multiple times by landslides, sometimes for weeks.","Rio Grande rafting must be suspended during high river flow events, which are becoming more frequent.","Scientists are monitoring changes to the Blue Lagoon's freshwater-saltwater balance as sea levels change."]],
+[["🚨","Community Early Warning Systems","Install river gauges and community alert systems for flash flood and landslide warnings."],["🌲","Reforestation of Steep Slopes","Replant deforested hillsides with native species to stabilise soil."],["🛣️","Alternative Road Routes","Invest in secondary road corridors to keep Portland connected when landslides block primary roads."],["🌿","Eco-Tourism Resilience Planning","Develop backup plans and diverse tourism offerings that function during extreme conditions."]]],
+
+long_bay_portland:["🏄","Long Bay / Boston Bay, Portland","coastal","Coastal Rural Area","Portland","Remote, surf-facing beaches on Portland's north coast. Fishing and farming communities. Boston Bay is the birthplace of Jamaican jerk cooking.",["Erosion Risk","Exposed Coast","Fishing"],"high",
+[["🌊","Beach Erosion & Storm Damage","high","Long Bay is a wide, exposed beach facing northeast — the direction from which Atlantic hurricanes arrive. Rising seas and stronger storms are accelerating beach erosion, threatening beachfront properties and the road behind."],
+["🏄","Surf Tourism at Risk","moderate","Long Bay is one of Jamaica's few surf-able beaches. Changes to wave patterns, beach erosion, and more frequent extreme weather events threaten this niche but growing tourism product."],
+["🍖","Boston Bay Jerk Heritage at Risk","moderate","Boston Bay is the birthplace of Jamaican jerk cooking. More frequent flooding events and hurricane damage threaten the jerk pits and vendors that have operated here for generations."],
+["🐟","Small-Scale Fishing Viability","moderate","Warmer water temperatures are reducing fish populations near shore. More dangerous weather restricts when small boats can safely go to sea, reducing income and food security."]],
+["Portland's remote northeast coast combines natural beauty with increasing climate exposure.",["Hurricane Dean (2007) caused extensive coastal damage in Portland, including at Long Bay and Boston Bay.","Long Bay beach has experienced significant erosion in recent years, with the beach width reducing and structures undermined.","Boston Bay jerk vendors have had to rebuild their facilities multiple times after flooding and storm damage.","The Portland fishing community has reported changes in fish behaviour and catch sizes linked to warming water temperatures."]],
+[["🌿","Coastal Vegetation Restoration","Restore sea-grape and coastal vegetation to slow beach erosion."],["🏖️","Controlled Beach Management","Monitor and manage Long Bay beach to prevent over-extraction of sand."],["🏘️","Setback Zones for Vendors","Establish safe setback zones for jerk vendors and facilities above the storm wave line."],["🚢","Safe Boat Storage","Build elevated, storm-resistant boat storage facilities for the fishing community."]]],
+
+john_crow_mountains:["🦅","John Crow Mountains, Portland","mountain","Mountainous Rainforest Area","Portland","Part of the UNESCO Blue and John Crow Mountains World Heritage Site. Among the wettest places in Jamaica. Home to the Windward Maroons and unique biodiversity.",["UNESCO Site","Extreme Rainfall","Biodiversity"],"high",
+[["🌧️","Extreme Rainfall Events","high","The John Crow Mountains receive over 5,000mm of rain per year in places. Climate change will make intense events even more extreme, triggering catastrophic floods and landslides in the mountains and communities downstream."],
+["🦋","UNESCO World Heritage Biodiversity at Risk","high","Part of a UNESCO World Heritage Site with over 800 flowering plant species and globally rare animals like the Giant Swallowtail butterfly. Rapid climate changes threaten species evolved over millions of years."],
+["🏘️","Windward Maroon Community Isolation","moderate","The Windward Maroon communities of Moore Town have lived in these mountains for over 300 years. Their isolation leaves them vulnerable to being cut off by floods and landslides with limited emergency response."],
+["💧","Watershed Flooding Downstream","high","The John Crow Mountains feed the Rio Grande and other rivers. Intense rainfall sends catastrophic floods downstream, threatening communities, roads, and the rafting tourism industry."]],
+["The John Crow Mountains represent one of Jamaica's most irreplaceable natural and cultural assets.",["The Blue and John Crow Mountains World Heritage Site was inscribed by UNESCO in 2015.","Moore Town, capital of the Windward Maroons, was cut off by flooding and landslides during the 2017 wet season.","The Giant Swallowtail butterfly — the largest butterfly in the Western Hemisphere, found only in Jamaica — is considered climate-vulnerable.","Hurricane Dean (2007) caused extensive forest damage in the John Crow Mountains, creating debris flows that reached Portland valleys below."]],
+[["🦅","UNESCO Heritage Strict Protection","Enforce zero-deforestation rules within the World Heritage Site boundaries."],["🏘️","Maroon Community Resilience Support","Invest in emergency communications, road resilience, and disaster preparedness for Moore Town communities."],["🌧️","Downstream Flood Warning","Install rainfall monitors in the mountains linked to flood warnings for communities in the Rio Grande valley."],["🦋","Climate Refugia Mapping","Identify and strictly protect micro-habitats that may serve as refugia for the most climate-sensitive species."]]],
+
+rio_grande_valley:["🛶","Rio Grande Valley, Portland","rural","Riverine Rural Area","Portland","A lush river valley famous for bamboo rafting. Small farming communities grow bananas and root crops. The Rio Grande can rise dramatically during tropical systems.",["Flood Risk","River Rafting Tourism","Farming"],"high",
+[["🌊","Flash Flooding from Mountain Rainfall","high","The Rio Grande can rise 4–5 metres within hours when heavy rain falls on the John Crow Mountains above. Valley communities have experienced repeated catastrophic floods that destroy homes, crops, and roads."],
+["⚠️","Landslides onto Valley Farms & Roads","high","The steep valley sides are prone to landslides during intense rainfall. Slides destroy farmland, send debris into the river causing further flooding, and block the valley road — the only access route for communities."],
+["🛶","Rafting Tourism Disrupted","moderate","Rio Grande bamboo raft tours are Portland's most iconic activity. More frequent extreme high water levels from floods will increasingly disrupt the rafting season and cost local guides their income."],
+["🍌","Valley Floor Farming Losses","moderate","The fertile flat land on the valley floor is prime farmland for bananas, breadfruit, and root crops. Regular flooding deposits sediment, damages crops, and forces farmers to repeatedly replant."]],
+["The Rio Grande Valley is Portland's cultural and economic heart — and one of its most flood-vulnerable areas.",["The Rio Grande valley was severely flooded during Hurricane Dean (2007), with communities suffering extensive property and crop losses.","Flooding in October 2017 forced evacuations along the Rio Grande valley and caused damage to multiple communities.","Rio Grande rafting was suspended during flood events in 2017 and 2023, causing significant losses to local guides and operators.","Valley floor farmers report that the interval between flood events is decreasing, giving crops less time to mature."]],
+[["🚨","River Level Warning System","Install automated river gauges with community alerts so residents act before floods arrive."],["🌲","Valley Slope Reforestation","Plant bamboo and native trees on valley sides to slow runoff and stabilise soil."],["🛶","Rafting Season Flexibility","Develop alternative tourist activities for when the river is not safe for rafting."],["🌾","Flood-Tolerant Crop Varieties","Introduce crops that can withstand brief inundation and recover quickly after flooding."]]],
+
+blue_mountains:["⛰️","Blue Mountains, St. Thomas","mountain","Mountainous Area","St. Thomas","Highest peaks in Jamaica (up to 2,256m). Home to coffee farms, steep slopes, and small farming communities.",["High Elevation","Steep Slopes","Coffee Farming"],"high",
+[["⚠️","Landslides","high","The Blue Mountains receive over 5,000mm of rain per year in places. More intense rainfall will saturate steep, clay-rich soils, triggering landslides threatening roads, coffee farms, and communities."],
+["🪨","Soil Erosion","high","Deforestation for farming and charcoal exposes thin mountain soils. Heavy rainfall washes irreplaceable topsoil away. Coffee yields decline as soil quality drops over decades."],
+["☕","Blue Mountain Coffee Threatened","moderate","Jamaica Blue Mountain Coffee — one of the island's most valuable exports — requires specific cool, misty conditions. Rising temperatures are pushing the optimal growing zone higher up the mountain."],
+["🏞️","Watershed Damage","high","The Blue Mountains are the source of rivers supplying Kingston and St. Thomas with drinking water. Landslides and erosion pollute these rivers, increasing treatment costs and threatening supply during drought."]],
+["The Blue Mountains are vital to Jamaica's water supply, agriculture, and natural heritage.",["Hurricane Gilbert (1988) triggered hundreds of landslides in the Blue Mountains, burying roads and communities for months.","Landslides caused by heavy rains in 2017 blocked the main road through St. Thomas for several weeks.","The Coffee Research Institute Jamaica has documented shifts in optimal growing elevations as temperatures have risen.","NEPA has designated the Blue and John Crow Mountains as a UNESCO World Heritage Site."]],
+[["🌲","Reforestation","Plant native trees on vulnerable slopes to stabilise soil and reduce landslide risk."],["🏡","Retaining Walls & Drainage","Build community retaining walls and drainage channels to manage hillside water flow."],["☕","Coffee Variety Adaptation","Research and introduce heat-tolerant coffee varieties suited to changing conditions."],["🛣️","Resilient Road Design","Rebuild mountain roads with better drainage to withstand intense rainfall."]]],
+
+morant_bay:["⚖️","Morant Bay, St. Thomas","coastal","Coastal Town","St. Thomas","Parish capital on the southeast coast. Historic town with fishing community and low-lying coastal areas.",["Coastal Flooding","Fishing","Low Elevation"],"high",
+[["🌊","Coastal Flooding","high","Morant Bay sits at sea level on Jamaica's southeast coast. Storm surges from intensifying hurricanes could flood the town centre, market, and government buildings."],
+["🏜️","Drought & Water Insecurity","high","St. Thomas is one of Jamaica's most water-stressed parishes. Longer dry seasons mean rivers and springs fall to critically low levels. NWC water supply is already unreliable."],
+["🐟","Coral Reef & Fisheries Decline","moderate","Coral bleaching and warming seas threaten the reefs and the fish they support, harming coastal fishing communities that depend on healthy marine ecosystems."],
+["🌾","Agricultural Decline","moderate","St. Thomas farming communities grow bananas, yams, and vegetables. More intense rain causing flooding and erosion, combined with longer dry periods, makes farming more unpredictable and risky."]],
+["St. Thomas is one of Jamaica's most under-resourced parishes and among the most climate-vulnerable.",["St. Thomas has faced repeated water shortages, with some communities going weeks without reliable piped water.","Hurricane Dean (2007) caused severe agricultural damage in St. Thomas, destroying banana and plantain crops.","The Morant Cays have been identified as critical habitats for endangered sea turtles sensitive to temperature changes.","Community groups in St. Thomas have installed rainwater harvesting systems to reduce dependence on unreliable piped supply."]],
+[["💧","Water Harvesting & Storage","Community rainwater tanks to reduce dependence on failing NWC supply during droughts."],["🌊","Coastal Flood Defences","Seawalls and elevated road infrastructure to protect the low-lying town centre."],["🐟","Marine Protected Areas","Formally protect the reefs around the Morant Cays from fishing pressure and pollution."],["🌱","Climate-Smart Farming","Train farmers in drought-tolerant crop varieties and water-efficient techniques."]]],
+
+yallahs:["🌵","Yallahs / Dry Harbour, St. Thomas","rural","Coastal Dry Rural Area","St. Thomas","Sits in the rain shadow of the Blue Mountains — one of Jamaica's driest areas despite proximity to mountains.",["Drought Prone","Salt Ponds","Water Scarcity"],"high",
+[["🏜️","Extreme Drought in Rain Shadow Zone","high","Yallahs sits in the rain shadow of the Blue Mountains, receiving very little rainfall. Climate change is extending dry periods, creating near-desert conditions in some years. One of Jamaica's most water-stressed communities."],
+["🌊","Coastal Flooding & Sea Intrusion","high","Despite extreme dryness, Yallahs's low coastal location means sea-level rise and storm surges will bring increasing flooding from the sea. Salt ponds will expand, rendering coastal farmland increasingly unproductive."],
+["💧","Yallahs River Water Scarcity","high","The Yallahs River is the main freshwater source for the area, but its dry-season flow has reduced significantly over decades. It also feeds part of Kingston's water supply."],
+["🐟","Fishing Under Dual Stress","moderate","Fishing communities face both drought stress reducing freshwater flows to the coast, and warmer seas reducing fish populations. Traditional fishing livelihoods are becoming increasingly precarious."]],
+["Yallahs is Jamaica's most stark example of a community caught between mountain drought shadow and coastal sea-level rise.",["The Yallahs River has been subject to extensive water extraction for Kingston's supply, frequently running dry in its lower reaches.","Salt ponds around Yallahs have expanded in area in recent decades, partly due to saltwater intrusion.","Drought conditions in Yallahs are regularly among the most severe in Jamaica during El Niño years.","NWC has implemented long-term water restrictions in communities around Yallahs due to critical freshwater shortage."]],
+[["💧","Desalination Technology","Explore small-scale solar-powered desalination to create freshwater from seawater in this water-scarce zone."],["🌵","Dryland Farming Techniques","Introduce farming methods suited to arid conditions — mulching, windbreaks, drought-tolerant crops."],["🌿","Salt Pond Buffer Zones","Establish vegetation buffers around salt ponds to slow their expansion into farmland."],["🐟","Sustainable Fishing Practices","Implement fishing restrictions to protect declining fish populations in the stressed coastal ecosystem."]]],
+
+morant_cays:["🐠","Morant Cays (Offshore)","coastal","Offshore Coral Cays","St. Thomas","A group of small, uninhabited coral islands 50km southeast of Jamaica. Critical nesting habitat for sea turtles and seabirds.",["Coral Reef","Sea Turtle Nesting","Rising Seas"],"high",
+[["🌊","Cay Submergence from Sea-Level Rise","high","The Morant Cays rise less than 2 metres above sea level. A rise of 30–40cm combined with more powerful storm waves will dramatically increase overwash events. By 2050, these cays may be uninhabitable for nesting species."],
+["🐢","Sea Turtle Nesting Site Destruction","high","The Morant Cays are among the most important sea turtle nesting sites in Jamaica, hosting leatherback, hawksbill, and green turtles. Rising seas and stronger storms flood and erode nesting beaches."],
+["🪸","Coral Reef Bleaching & Collapse","high","The reef systems surrounding the Morant Cays support exceptional marine biodiversity. Warming seas are causing coral bleaching events that kill these reefs, destroying both biodiversity and the wave protection they provide."],
+["🐦","Seabird Colony Loss","moderate","The cays host important nesting colonies of frigatebirds, boobies, and other seabirds. Sea-level rise and increased storm frequency flood nesting areas, forcing birds to abandon traditional sites."]],
+["The Morant Cays are a globally important biodiversity hotspot at existential risk from sea-level rise.",["Sea turtle nesting on the Morant Cays has been documented by Jamaica Environment Trust and sea turtle monitoring teams.","Coral surveys around the Morant Cays show bleaching impact from the 2005 and 2016 Caribbean-wide bleaching events.","The Morant Cays have no permanent human residents, making their protection dependent entirely on government and NGO action.","NEPA has proposed extending Jamaica's marine protected area network to include the Morant Cays."]],
+[["🛡️","Marine Protected Area Designation","Formally gazette the Morant Cays and surrounding reefs as a strict marine protected area."],["🐢","Sea Turtle Emergency Programme","Establish a programme to relocate threatened nests during storm events."],["🚢","Regular Monitoring Patrols","Conduct regular government patrols to prevent poaching and document climate impacts."],["🌊","Wave Climate Monitoring","Install wave and sea level monitors on the cays to document accelerating sea-level rise impacts."]]]
+};
+
+var sel = null, tFilt = 'all', pFilt = '';
+
+// Build location cards
+function buildCards() {
+  var g = document.getElementById('locgrid');
+  g.innerHTML = '';
+  Object.keys(L).forEach(function(id) {
+    var d = L[id];
+    var div = document.createElement('div');
+    div.className = 'card ' + d[2];
+    div.dataset.id = id;
+    div.dataset.parish = d[4];
+    div.innerHTML = '<div class="ci">' + d[0] + '</div>' +
+      '<div class="cn">' + d[1] + '</div>' +
+      '<div class="ct">' + d[3] + ' &middot; ' + d[4] + '</div>' +
+      '<div class="cd">' + d[5] + '</div>' +
+      '<div class="tags">' + d[6].map(function(t){ return '<span class="tag">' + t + '</span>'; }).join('') + '</div>';
+    div.addEventListener('click', function() {
+      document.querySelectorAll('.card').forEach(function(c){ c.classList.remove('sel'); });
+      div.classList.add('sel');
+      sel = id;
+      document.getElementById('nxt1').disabled = false;
+      setTimeout(function(){ go(2); }, 300);
+    });
+    g.appendChild(div);
+  });
+}
+
+function applyFilters() {
+  document.querySelectorAll('.card').forEach(function(c) {
+    var tOk = tFilt === 'all' || c.classList.contains(tFilt);
+    var pOk = !pFilt || c.dataset.parish === pFilt;
+    c.classList.toggle('hide', !(tOk && pOk));
+  });
+}
+
+// Screen navigation
+var screens = ['s0','s1','s2','s3','s4'];
+function go(n) {
+  screens.forEach(function(id, i) {
+    document.getElementById(id).classList.toggle('active', i === n);
+  });
+  document.querySelectorAll('.dot').forEach(function(d, i) {
+    d.classList.remove('done','active');
+    if (i < n) d.classList.add('done');
+    if (i === n) d.classList.add('active');
+  });
+  window.scrollTo({top: 0, behavior: 'smooth'});
+  if (n === 2) renderClimate();
+  if (n === 3) renderResults();
+  if (n === 4) renderSummary();
+}
+
+function renderClimate() {
+  if (!sel) return;
+  var d = L[sel];
+  document.getElementById('bi2').textContent = d[0];
+  document.getElementById('bn2').textContent = d[1];
+  document.getElementById('bt2').textContent = d[3] + ' · ' + d[4];
+}
+
+function renderResults() {
+  if (!sel) return;
+  var d = L[sel];
+  document.getElementById('bi3').textContent = d[0];
+  document.getElementById('bn3').textContent = d[1];
+  document.getElementById('bt3').textContent = d[3] + ' · ' + d[4];
+  var badge = document.getElementById('rbadge');
+  badge.className = 'rbadge ' + d[7];
+  badge.textContent = 'Overall Risk: ' + d[7].toUpperCase();
+  document.getElementById('igrid').innerHTML = d[8].map(function(imp, i) {
+    return '<div class="ic ' + imp[2] + '-risk" style="animation-delay:' + (i * 0.08) + 's">' +
+      '<div class="ih"><div class="ico">' + imp[0] + '</div><div class="itl">' + imp[1] + '</div></div>' +
+      '<div class="ib"><p>' + imp[3] + '</p><span class="pill ' + imp[2] + '">' + imp[2].charAt(0).toUpperCase() + imp[2].slice(1) + ' Risk</span></div></div>';
+  }).join('');
+  document.getElementById('rexintro').textContent = d[9][0];
+  document.getElementById('rexlist').innerHTML = d[9][1].map(function(item){ return '<li>📌 ' + item + '</li>'; }).join('');
+  document.getElementById('adgrid').innerHTML = d[10].map(function(a) {
+    return '<div class="adc"><div class="aico">' + a[0] + '</div><div class="atl">' + a[1] + '</div><div class="adsc">' + a[2] + '</div></div>';
+  }).join('');
+}
+
+function renderSummary() {
+  if (!sel) return;
+  var d = L[sel];
+  var hi = d[8].filter(function(i){ return i[2] === 'high'; }).map(function(i){ return i[1]; });
+  document.getElementById('sfacts').innerHTML =
+    '<div class="sfc"><div class="sfico">' + d[0] + '</div><div class="sflb">Location Studied</div><div class="sfv">' + d[1] + '<br>' + d[3] + ', ' + d[4] + '</div></div>' +
+    '<div class="sfc"><div class="sfico">⚠️</div><div class="sflb">Overall Risk Level</div><div class="sfv">' + d[7].toUpperCase() + '<br>' + d[8].length + ' risks identified</div></div>' +
+    '<div class="sfc"><div class="sfico">🔴</div><div class="sflb">Highest Risk Threats</div><div class="sfv">' + (hi.join('<br>') || 'None at high level') + '</div></div>' +
+    '<div class="sfc"><div class="sfico">🛠️</div><div class="sflb">Adaptations Explored</div><div class="sfv">' + d[10].map(function(a){ return a[1]; }).join('<br>') + '</div></div>';
+}
+
+// Wire up buttons
+document.getElementById('startBtn').addEventListener('click', function(){ go(1); });
+document.getElementById('nxt1').addEventListener('click', function(){ if (sel) go(2); });
+document.getElementById('back1').addEventListener('click', function(){ go(0); });
+document.getElementById('nxt2').addEventListener('click', function(){ go(3); });
+document.getElementById('back2').addEventListener('click', function(){ go(1); });
+document.getElementById('nxt3').addEventListener('click', function(){ go(4); }); // summary
+document.getElementById('back3').addEventListener('click', function(){ go(2); });
+document.getElementById('restartBtn').addEventListener('click', function(){
+  sel = null; tFilt = 'all'; pFilt = '';
+  document.querySelectorAll('.card').forEach(function(c){ c.classList.remove('sel'); });
+  document.getElementById('nxt1').disabled = true;
+  document.querySelectorAll('#fbar .fb').forEach(function(b, i){ b.classList.toggle('on', i === 0); });
+  document.getElementById('psel').value = '';
+  applyFilters();
+  go(1);
+});
+
+// Filter buttons (event delegation)
+document.getElementById('fbar').addEventListener('click', function(e) {
+  var btn = e.target.closest('.fb');
+  if (!btn) return;
+  tFilt = btn.dataset.type;
+  document.querySelectorAll('#fbar .fb').forEach(function(b){ b.classList.remove('on'); });
+  btn.classList.add('on');
+  applyFilters();
+});
+
+document.getElementById('psel').addEventListener('change', function() {
+  pFilt = this.value;
+  applyFilters();
+});
+
+// Init
+buildCards();
+</script>
+</body>
+</html>
